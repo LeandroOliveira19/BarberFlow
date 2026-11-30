@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/certificados.php';
+
 /**
  * Envia um email de credenciais via API REST do Brevo (HTTPS).
  * Funciona no XAMPP e no servidor da UA (contorna a firewall).
@@ -43,6 +45,7 @@ function enviarCredenciaisEmail(string $destinatario, string $nome, string $pass
     ];
 
     $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+    usarCertificados($ch);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload));

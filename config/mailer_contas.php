@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/certificados.php';
+
 /**
  * Emails das contas da gestão (códigos de segurança e convites), pela API do Brevo, como o mailer_codigo.php.
  * Devolvem false se o email não sair (sem chave, domínio de testes, servidor sem acesso externo como a UA):
@@ -17,6 +19,7 @@ function enviarEmailBrevo(string $para, string $assunto, string $html): bool {
     if ($apiKey === '') return false;
 
     $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+    usarCertificados($ch);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/certificados.php';
+
 /**
  * Envia o código de confirmação de uma marcação (usado por publico/marcar.php, publico/verificar.php e api/v1).
  * Domínios reservados para testes (RFC 2606/6761: example.com/.net/.org, .test, .invalid, .example) não recebem
@@ -42,6 +44,7 @@ function enviarCodigoEmail(string $destinatario, string $nomeBarbearia, string $
     }
 
     $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+    usarCertificados($ch);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 20);

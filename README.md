@@ -83,18 +83,21 @@ uploads/             Fotografias dos barbeiros (criada pelo sistema; fora do git
 | `db_host`, `db_user`, `db_pass` | `127.0.0.1`, `root`, `''` | (não definir) | dados do alojamento |
 | `user`, `pass` | — | utilizador e senha da BD da UA | — |
 | `api_segredo` | `bin2hex(random_bytes(32))` | idem (outro valor) | idem (outro valor) |
-| `brevo_api_key` | opcional | inútil (a UA bloqueia saídas) | **obrigatória** (emails) |
-| `apify_token`, `google_api_key` | opcional | inútil | opcional |
+| `brevo_api_key` | opcional | **obrigatória** (emails) | **obrigatória** (emails) |
+| `apify_token`, `google_api_key` | opcional | opcional (reviews do Google) | opcional |
 | `api_dev_devolver_codigo` | `true` (códigos no ecrã) | `false` | `false` |
 | `api_codigo_se_email_falhar` | `false` | `true` | `false` |
 
 Os ficheiros `db.php` e `credenciais.php` estão no `.gitignore`: **nunca vão para o GitHub**.
+
+Os pedidos HTTPS para fora (Apify e Brevo) usam a lista de certificados do projeto, `config/cacert.pem`, através de `config/certificados.php`. O PHP da UA não tem lista própria e, sem ela, falha com o erro 60 do cURL. A verificação SSL nunca se desliga.
 
 ## Publicar no servidor da UA (WinSCP)
 
 1. **BD (phpMyAdmin da UA):** correr os ficheiros novos de `sql/`.
 2. **Ficheiros:** copiar as pastas do projeto para `projeto/` no servidor, **exceto** `config/db.php`, `config/credenciais.php`, `api/v1/tests/` e `docs/`.
 3. **No servidor:** o `credenciais.php` tem de ter `'api_codigo_se_email_falhar' => true`.
+4. **Pasta `cache/`** (reviews, 24 h): tem de existir com permissões `0777`; leva um `.htaccess` que impede o acesso pelo browser.
 
 ## Testes automáticos
 

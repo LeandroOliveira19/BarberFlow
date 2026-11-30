@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/certificados.php';
+
 function obterReviewsApify(string $placeId, string $apifyToken, int $bid): array {
     $cacheDir = __DIR__ . '/../cache';
     if (!is_dir($cacheDir)) { @mkdir($cacheDir, 0755, true); }
@@ -26,6 +28,7 @@ function obterReviewsApify(string $placeId, string $apifyToken, int $bid): array
     ];
 
     $ch = curl_init($url);
+    usarCertificados($ch);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($input));

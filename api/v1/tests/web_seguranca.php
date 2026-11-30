@@ -52,5 +52,24 @@ if (!is_file(__DIR__ . '/../../../config/totp.php')) {
     ok(str_contains($uri, rawurlencode('gestor+teste@example.com')), 'URI codifica o email');
 }
 
+// Certificados SSL: o PHP da UA não tem lista de autoridades (cURL errno 60), por isso o projeto leva a sua
+// e todas as chamadas HTTPS externas (Apify, Brevo) têm de a usar. A verificação nunca se desliga.
+$raiz = __DIR__ . '/../../..';
+if (!is_file("$raiz/config/certificados.php")) {
+    ok(false, 'config/certificados.php existe');
+} else {
+    require_once "$raiz/config/certificados.php";
+    ok(is_file(CAMINHO_CERTIFICADOS) && substr_count((string)file_get_contents(CAMINHO_CERTIFICADOS), 'BEGIN CERTIFICATE') > 100,
+        'a lista de certificados do projeto existe e tem as autoridades');
+    $ch = curl_init('https://example.invalid');
+    usarCertificados($ch);
+    ok(true, 'usarCertificados aceita um pedido cURL');
+}
+foreach (['config/reviews.php', 'config/mailer.php', 'config/mailer_codigo.php', 'config/mailer_contas.php'] as $f) {
+    $codigo = (string)@file_get_contents("$raiz/$f");
+    ok(substr_count($codigo, 'curl_init(') === substr_count($codigo, 'usarCertificados('), "$f usa a lista de certificados em cada curl_init");
+    ok(!preg_match('/CURLOPT_SSL_VERIFY(PEER|HOST)\s*(=>|,)\s*(false|0)/i', $codigo), "$f não desliga a verificação SSL");
+}
+
 echo "\n$TOTAL testes, $FALHAS falhas\n";
 exit($FALHAS > 0 ? 1 : 0);
