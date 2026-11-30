@@ -101,6 +101,62 @@ try {
         $repor = $pdo->prepare("INSERT INTO configuracoes (barbearia_id, chave, valor) VALUES (?, ?, ?)");
         foreach ($cacheOriginal as $l) $repor->execute([$l['barbearia_id'], $l['chave'], $l['valor']]);
     }
+
+    /* ---------- Emails das marcações: texto do email e lembrete do dia anterior ---------- */
+    require_once __DIR__ . '/../../../config/emails_marcacao.php';
+    $html = htmlEmailMarcacao(
+        ['barbearia' => 'Barbearia "A&B"', 'servico' => 'Corte <b>', 'barbeiro' => 'Zé', 'inicio' => '2026-12-03 15:00:00', 'morada' => 'Rua 1', 'telefone' => '917095708'],
+        'Marcação confirmada', 'Esperamos por ti.', 'https://exemplo.pt/index.php?m=cancelar&id=1&t=abc'
+    );
+    ok(str_contains($html, 'Barbearia &quot;A&amp;B&quot;') && str_contains($html, 'Corte &lt;b&gt;') && !str_contains($html, '<b>'), 'Email: nomes escapados');
+    ok(str_contains($html, '03/12/2026') && str_contains($html, '15:00') && str_contains($html, 'm=cancelar&amp;id=1&amp;t=abc'), 'Email: data, hora e link para cancelar');
+    ok(!str_contains(htmlEmailMarcacao(['barbearia' => 'B', 'servico' => 'S', 'barbeiro' => 'X', 'inicio' => '2026-12-03 15:00:00', 'morada' => '', 'telefone' => ''], 'T', 'I', ''), 'Cancelar'), 'Email: sem link não mostra "Cancelar"');
+
+    $id1 = (int)$pdo->query("SELECT id FROM utilizadores WHERE barbearia_id = 1 AND ativo = 1 ORDER BY id LIMIT 1")->fetchColumn();
+    $sv1 = (int)$pdo->query("SELECT id FROM servicos WHERE barbearia_id = 1 ORDER BY id LIMIT 1")->fetchColumn();
+    $id2u = (int)($pdo->query("SELECT id FROM utilizadores WHERE barbearia_id = 2 ORDER BY id LIMIT 1")->fetchColumn() ?: $id1);
+    $sv2 = (int)($pdo->query("SELECT id FROM servicos WHERE barbearia_id = 2 ORDER BY id LIMIT 1")->fetchColumn() ?: $sv1);
+    $pdo->exec("INSERT INTO clientes (barbearia_id, nome, telemovel, email) VALUES (1, 'Cliente Lembrete', '919990077', 'lembrete@example.com')");
+    $cliL = (int)$pdo->lastInsertId();
+    $pdo->exec("INSERT INTO clientes (barbearia_id, nome, telemovel, email) VALUES (2, 'Cliente Lembrete', '919990077', 'lembrete@example.com')");
+    $cliL2 = (int)$pdo->lastInsertId();
+    $agora = '2030-06-10 12:00:00';
+    $nova = function (int $bid, int $cli, int $barb, int $sv, string $inicio, string $estado = 'confirmada', string $verificado = '2030-06-09 10:00:00', ?string $lembrete = null) use ($pdo): int {
+        $pdo->prepare("INSERT INTO marcacoes (barbearia_id, cliente_id, barbeiro_id, servico_id, inicio, fim, estado, verificado_em, lembrete_email_em)
+                       VALUES (?, ?, ?, ?, ?, ? + INTERVAL 30 MINUTE, ?, ?, ?)")
+            ->execute([$bid, $cli, $barb, $sv, $inicio, $inicio, $estado, $verificado, $lembrete]);
+        return (int)$pdo->lastInsertId();
+    };
+    try {
+        $pdo->exec("DELETE FROM configuracoes WHERE barbearia_id IN (1, 2) AND chave = 'lembretes_verificados_em'");
+        $amanha   = $nova(1, $cliL, $id1, $sv1, '2030-06-11 10:00:00');
+        $longe    = $nova(1, $cliL, $id1, $sv1, '2030-06-12 10:00:00');
+        $jaJa     = $nova(1, $cliL, $id1, $sv1, '2030-06-10 12:30:00');
+        $cancel   = $nova(1, $cliL, $id1, $sv1, '2030-06-11 11:00:00', 'cancelada');
+        $enviado  = $nova(1, $cliL, $id1, $sv1, '2030-06-11 12:00:00', 'confirmada', '2030-06-09 10:00:00', '2030-06-10 09:00:00');
+        $acabada  = $nova(1, $cliL, $id1, $sv1, '2030-06-11 13:00:00', 'confirmada', '2030-06-10 11:30:00');
+        $outra    = $nova(2, $cliL2, $id2u, $sv2, '2030-06-11 10:00:00');
+
+        ok(lembretesPorEnviar($pdo, 1, $agora) === [$amanha], 'Lembrete: só a confirmada de amanhã (não as longe, já a seguir, canceladas, já lembradas ou acabadas de confirmar)');
+        ok(lembretesPorEnviar($pdo, 2, $agora) === [$outra], 'Lembrete: cada barbearia só vê as suas');
+
+        $enviadas = [];
+        $falso = function (int $id) use (&$enviadas): bool { $enviadas[] = $id; return true; };
+        ok(enviarLembretes($pdo, 1, $agora, $falso) === 1 && $enviadas === [$amanha], 'Lembrete: envia a de amanhã');
+        $st = $pdo->prepare("SELECT lembrete_email_em FROM marcacoes WHERE id = ?"); $st->execute([$amanha]);
+        ok($st->fetchColumn() !== null, 'Lembrete: fica marcado como enviado');
+        $pdo->exec("UPDATE marcacoes SET lembrete_email_em = NULL WHERE id = $amanha");
+        ok(enviarLembretes($pdo, 1, '2030-06-10 12:05:00', $falso) === 0, 'Lembrete: não volta a verificar antes de 10 min');
+
+        $falha = fn(int $id): bool => false;
+        ok(enviarLembretes($pdo, 1, '2030-06-10 12:20:00', $falha) === 0, 'Lembrete: email falhou → 0 enviados');
+        $st->execute([$amanha]);
+        ok($st->fetchColumn() === null, 'Lembrete: se o email falhar, tenta outra vez mais tarde');
+    } finally {
+        $pdo->exec("DELETE FROM marcacoes WHERE cliente_id IN ($cliL, $cliL2)");
+        $pdo->exec("DELETE FROM clientes WHERE id IN ($cliL, $cliL2)");
+        $pdo->exec("DELETE FROM configuracoes WHERE barbearia_id IN (1, 2) AND chave = 'lembretes_verificados_em'");
+    }
 } finally {
     foreach ($criados['servicos'] as $id) $pdo->exec("DELETE FROM servicos WHERE id = " . (int)$id);
     foreach ($criados['fornecedores'] as $id) $pdo->exec("DELETE FROM fornecedores WHERE id = " . (int)$id);

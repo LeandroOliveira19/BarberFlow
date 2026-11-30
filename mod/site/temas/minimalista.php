@@ -139,7 +139,9 @@ $ldJson = [
         .servico-item { display: flex; justify-content: space-between; align-items: baseline; gap: 1.5rem; padding: 1.6rem 0; border-bottom: 1px solid var(--border); transition: padding-left 0.3s; }
         .servico-item:first-child { border-top: 1px solid var(--border); }
         .servico-item:hover { padding-left: 0.8rem; }
-        .servico-info h3 { font-size: 1.15rem; font-weight: 500; margin-bottom: 0.2rem; }
+        .servico-info h3 { font-size: 1.15rem; font-weight: 500; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.6rem; }
+        .icone-servico { display: inline-flex; color: var(--accent); }
+        .icone-servico svg { width: 20px; height: 20px; }
         .servico-info p { font-size: 0.92rem; color: var(--muted); max-width: 52ch; }
         .servico-duracao { white-space: nowrap; }
         .servico-item > .servico-info:first-child { flex: 1; }
@@ -266,7 +268,7 @@ $ldJson = [
             <?php foreach ($servicos as $s): ?>
                 <div class="servico-item">
                     <div class="servico-info">
-                        <h3><?= e($s['nome']) ?></h3>
+                        <h3><span class="icone-servico"><?= iconeServico(tipoServico((string)$s['nome'])) ?></span><?= e($s['nome']) ?></h3>
                         <p><?= e($s['descricao'] ?? '') ?></p>
                     </div>
                     <div class="servico-info servico-duracao"><p><?= e($s['duracao_minutos']) ?> min</p></div>

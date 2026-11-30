@@ -4,6 +4,7 @@ declare(strict_types=1);
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/../../config/reviews.php'; // obterReviewsApify
+require_once __DIR__ . '/../../config/servicos_icones.php';
 
 $id_barbearia = $barbearia['id'];
 

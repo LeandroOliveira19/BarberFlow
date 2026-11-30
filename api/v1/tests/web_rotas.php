@@ -368,14 +368,20 @@ function teste_2fa_perfil(): void {
 
         $s = new Sessao($BASE);
         ok(!$s->login(TESTE_GESTOR) && str_contains($s->ultima['html'] ?? '', 'name="codigo_2fa"'), 'o login seguinte pede o código da app', $s->ultima);
-        ok($s->login(TESTE_GESTOR, TESTE_PASSWORD, totpCodigo($chave, time())), 'e entra com o código', $s->ultima);
+        $codigoLogin = totpCodigo($chave, time());
+        ok($s->login(TESTE_GESTOR, TESTE_PASSWORD, $codigoLogin), 'e entra com o código', $s->ultima);
+        ok(!(new Sessao($BASE))->login(TESTE_GESTOR, TESTE_PASSWORD, $codigoLogin), 'o mesmo código 2FA não serve para outro login');
+        $pdo->exec("DELETE FROM tentativas_login WHERE email = '" . TESTE_GESTOR . "'");
 
         $r = $g->get('gestao/index.php?m=perfil&a=editar');
         ok(str_contains($r['html'], 'Desativar 2FA'), 'com 2FA ativo o Perfil mostra "Desativar 2FA"', $r);
         $csrf = Sessao::csrf($r['html']);
         $g->post('gestao/index.php?m=perfil&a=desativar_dois_fatores', ['password' => 'errada', 'codigo' => totpCodigo($chave, time()), 'csrf' => $csrf]);
         ok(totpAtivo($pdo, TESTE_GESTOR) === 1, 'desativar com a senha errada é recusado');
+        // O código do login já foi gasto: desativar usa o código seguinte (aceite pela janela de ±30 s)
         $g->post('gestao/index.php?m=perfil&a=desativar_dois_fatores', ['password' => TESTE_PASSWORD, 'codigo' => totpCodigo($chave, time()), 'csrf' => $csrf]);
+        ok(totpAtivo($pdo, TESTE_GESTOR) === 1, 'desativar com um código já usado no login é recusado');
+        $g->post('gestao/index.php?m=perfil&a=desativar_dois_fatores', ['password' => TESTE_PASSWORD, 'codigo' => totpCodigo($chave, time() + 30), 'csrf' => $csrf]);
         ok(totpAtivo($pdo, TESTE_GESTOR) === 0, 'desativar com senha e código desliga o 2FA');
     } finally {
         $pdo->prepare("UPDATE utilizadores SET totp_segredo = NULL, totp_ativo = 0 WHERE email = ?")->execute([TESTE_GESTOR]);
@@ -1075,11 +1081,96 @@ function teste_imagens_site(): void {
     if (is_file($ficheiro)) @unlink($ficheiro);
 }
 
+/* ===================== Reforços de segurança: sessões antigas e limite de códigos ===================== */
+function teste_reforcos_seguranca(): void {
+    global $BASE, $pdo;
+    $repor = fn() => $pdo->prepare("UPDATE utilizadores SET password_hash = ? WHERE email = ?")->execute([password_hash(TESTE_PASSWORD, PASSWORD_DEFAULT), TESTE_GESTOR]);
+    $apagarCodigos = fn() => $pdo->exec("DELETE cs FROM codigos_seguranca cs JOIN utilizadores u ON u.id = cs.utilizador_id WHERE u.email = '" . TESTE_GESTOR . "'");
+    try {
+        $apagarCodigos();
+        // Duas sessões do mesmo gestor (ex.: PC e telemóvel); muda a senha numa delas
+        $g = new Sessao($BASE); $g->login(TESTE_GESTOR);
+        $h = new Sessao($BASE); $h->login(TESTE_GESTOR);
+        $r = $g->get('gestao/index.php?m=perfil&a=editar');
+        $csrf = Sessao::csrf($r['html']);
+        $codigo = pedirCodigoSenha($g, $csrf);
+        $g->post('gestao/index.php?m=perfil&a=alterar_password', ['codigo' => $codigo, 'nova_password' => 'Nova!2026x', 'confirmar_password' => 'Nova!2026x', 'csrf' => $csrf]);
+        $rg = $g->get('gestao/index.php?m=dashboard&a=ver');
+        $rh = $h->get('gestao/index.php?m=dashboard&a=ver');
+        ok($rg['status'] === 200, 'quem muda a senha continua com sessão', $rg);
+        ok($rh['status'] === 302 && str_contains($rh['local'], 'login.php'), 'a outra sessão cai depois de mudar a senha', $rh);
+
+        // Conta desativada perde a sessão no pedido seguinte
+        $pdo->prepare("UPDATE utilizadores SET ativo = 0 WHERE email = ?")->execute([TESTE_GESTOR]);
+        $rd = $g->get('gestao/index.php?m=dashboard&a=ver');
+        $pdo->prepare("UPDATE utilizadores SET ativo = 1 WHERE email = ?")->execute([TESTE_GESTOR]);
+        ok($rd['status'] === 302 && str_contains($rd['local'], 'login.php'), 'conta desativada perde a sessão', $rd);
+
+        // Limite: no máximo 3 códigos em 15 minutos
+        $apagarCodigos();
+        $s = new Sessao($BASE); $s->login(TESTE_GESTOR, 'Nova!2026x');
+        $r = $s->get('gestao/index.php?m=perfil&a=editar');
+        $csrf = Sessao::csrf($r['html']);
+        for ($i = 0; $i < 4; $i++) $s->post('gestao/index.php?m=perfil&a=enviar_codigo', ['csrf' => $csrf]);
+        $r = $s->get('gestao/index.php?m=perfil&a=editar');
+        $n = (int)$pdo->query("SELECT COUNT(*) FROM codigos_seguranca cs JOIN utilizadores u ON u.id = cs.utilizador_id WHERE u.email = '" . TESTE_GESTOR . "'")->fetchColumn();
+        ok($n === 3 && str_contains($r['html'], 'Pediste demasiados códigos'), '"Enviar código" fica limitado a 3 em 15 min', $r);
+
+        $apagarCodigos();
+        for ($i = 0; $i < 4; $i++) {
+            $a = new Sessao($BASE);
+            $f = $a->get('gestao/recuperar.php');
+            $a->post('gestao/recuperar.php', ['email' => TESTE_GESTOR, 'csrf' => Sessao::csrf($f['html'])]);
+        }
+        $n = (int)$pdo->query("SELECT COUNT(*) FROM codigos_seguranca cs JOIN utilizadores u ON u.id = cs.utilizador_id WHERE u.email = '" . TESTE_GESTOR . "' AND cs.finalidade = 'recuperar_password'")->fetchColumn();
+        ok($n === 3, 'recuperar a senha também fica limitado a 3 códigos em 15 min');
+    } finally {
+        $repor();
+        $apagarCodigos();
+        $pdo->exec("DELETE FROM tentativas_login WHERE email = '" . TESTE_GESTOR . "'");
+    }
+}
+
+/* ===================== Cancelar uma marcação pelo link do email ===================== */
+function teste_cancelar_email(): void {
+    global $BASE, $pdo;
+    require_once __DIR__ . '/../../../config/emails_marcacao.php';
+    $id  = criarMarcacaoTeste($pdo);
+    $cli = (int)$pdo->query("SELECT cliente_id FROM marcacoes WHERE id = $id")->fetchColumn();
+    $pdo->exec("UPDATE marcacoes SET inicio = NOW() + INTERVAL 3 DAY, fim = NOW() + INTERVAL 3 DAY + INTERVAL 30 MINUTE WHERE id = $id");
+    $tok = tokenCancelar($id, $cli);
+    $url = "index.php?slug=rlbarber&m=cancelar&a=formulario&id=$id&t=$tok";
+    ok($tok !== '' && str_contains(linkCancelar('rlbarber', $id, $cli), "m=cancelar&a=formulario&id=$id&t=$tok"), 'link de cancelar com token');
+
+    $s = new Sessao($BASE);
+    $r = $s->get("index.php?slug=rlbarber&m=cancelar&a=formulario&id=$id&t=" . str_repeat('0', 64));
+    ok(!str_contains($r['html'], 'name="acao" value="cancelar"') && str_contains($r['html'], 'Link inválido'), 'token errado: não mostra o botão de cancelar', $r);
+    $r = $s->get("index.php?slug=navalha&m=cancelar&a=formulario&id=$id&t=$tok");
+    ok(str_contains($r['html'], 'Link inválido'), 'outra barbearia: link inválido', $r);
+
+    $r = $s->get($url);
+    ok($r['status'] === 200 && str_contains($r['html'], 'name="acao" value="cancelar"') && semErrosPhp($r['html']), 'link certo mostra a marcação e o botão', $r);
+    $s->post($url, ['acao' => 'cancelar', 'csrf' => 'errado']);
+    ok(estadoMarcacao($pdo, $id) === 'confirmada', 'sem CSRF não cancela');
+    $r = $s->post($url, ['acao' => 'cancelar', 'csrf' => Sessao::csrf($r['html'])]);
+    ok(estadoMarcacao($pdo, $id) === 'cancelada' && str_contains($r['html'], 'Marcação cancelada'), 'com o link e o CSRF cancela', $r);
+    $r = $s->get($url);
+    ok(!str_contains($r['html'], 'name="acao" value="cancelar"') && str_contains($r['html'], 'já não está ativa'), 'depois de cancelada, o link já não cancela', $r);
+
+    // Dentro do prazo da barbearia (menos de 24 h) não se cancela online
+    $id2  = criarMarcacaoTeste($pdo);
+    $pdo->exec("UPDATE marcacoes SET inicio = NOW() + INTERVAL 2 HOUR, fim = NOW() + INTERVAL 150 MINUTE WHERE id = $id2");
+    $url2 = "index.php?slug=rlbarber&m=cancelar&a=formulario&id=$id2&t=" . tokenCancelar($id2, $cli);
+    $r = $s->get($url2);
+    $r = $s->post($url2, ['acao' => 'cancelar', 'csrf' => Sessao::csrf($r['html'])]);
+    ok(estadoMarcacao($pdo, $id2) === 'confirmada' && str_contains($r['html'], 'Contacta a barbearia'), 'a menos de 24 h não cancela e manda contactar', $r);
+}
+
 /* ===================== Execução ===================== */
 try {
     criarUtilizadoresTeste($pdo);
     foreach (['teste_modular_helpers', 'teste_gestao_base', 'teste_agenda_perfil', 'teste_modulos_gestor',
-              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site'] as $t) {
+              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email'] as $t) {
         if (function_exists($t)) { echo "--- $t\n"; $t(); }
     }
 } finally {

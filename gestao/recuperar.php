@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             registarTentativaFalhada($pdo, 'recuperar:' . $email, $ip);   // cada pedido conta para o limite
             unset($_SESSION['recuperar_codigo_ecra']);
             $u = contaParaRecuperar($pdo, $email);
-            if ($u) {
+            if ($u && podeCriarCodigo($pdo, (int)$u['id'], 'recuperar_password')) {
                 $codigo  = criarCodigoSeguranca($pdo, (int)$u['id'], 'recuperar_password');
                 $enviado = enviarCodigoSegurancaEmail($email, (string)$u['nome'], $codigo, 'recuperar_password');
                 // Só contas de teste (example.com…): numa conta real, mostrar o código entregava-a a quem soubesse o email

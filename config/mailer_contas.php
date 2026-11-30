@@ -5,7 +5,7 @@ require_once __DIR__ . '/certificados.php';
 
 // Emails das contas da gestão (códigos e convites). Devolvem false se o email não sair.
 
-function enviarEmailBrevo(string $para, string $assunto, string $html): bool {
+function enviarEmailBrevo(string $para, string $assunto, string $html, string $remetente = 'BarberFlow', string $responderPara = ''): bool {
     if (!filter_var($para, FILTER_VALIDATE_EMAIL)) return false;
     if (defined('ENVIAR_EMAIL') && ENVIAR_EMAIL === false) return false;
     // Emails de teste (example.com, .test...) nunca recebem nada
@@ -14,18 +14,22 @@ function enviarEmailBrevo(string $para, string $assunto, string $html): bool {
     $apiKey = (string)($cred['brevo_api_key'] ?? '');
     if ($apiKey === '') return false;
 
+    $dados = [
+        'sender' => ['name' => $remetente, 'email' => 'barberflowproject2026@gmail.com'],
+        'to' => [['email' => $para]],
+        'subject' => $assunto,
+        'htmlContent' => $html,
+    ];
+    // As respostas do cliente vão para o email da barbearia
+    if (filter_var($responderPara, FILTER_VALIDATE_EMAIL)) $dados['replyTo'] = ['email' => $responderPara, 'name' => $remetente];
+
     $ch = curl_init('https://api.brevo.com/v3/smtp/email');
     usarCertificados($ch);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_POST => true,
         CURLOPT_TIMEOUT => 20,
-        CURLOPT_POSTFIELDS => json_encode([
-            'sender' => ['name' => 'BarberFlow', 'email' => 'barberflowproject2026@gmail.com'],
-            'to' => [['email' => $para]],
-            'subject' => $assunto,
-            'htmlContent' => $html,
-        ]),
+        CURLOPT_POSTFIELDS => json_encode($dados),
         CURLOPT_HTTPHEADER => ['accept: application/json', 'api-key: ' . $apiKey, 'content-type: application/json'],
     ]);
     $resp = curl_exec($ch);

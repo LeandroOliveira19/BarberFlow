@@ -89,6 +89,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $m['estado'] === 'pendente_verifica
                             ->execute([agoraSql(), (int)$m['cliente_id'], $bid]);
                         $pdo->commit();
                         unset($_SESSION['codigo_dev']);
+                        require_once __DIR__ . '/../../config/emails_marcacao.php';
+                        enviarConfirmacaoMarcacao($pdo, $marcacaoId);
                     } catch (Throwable $ex) {
                         if ($pdo->inTransaction()) $pdo->rollBack();
                         error_log('[BarberFlow] Erro ao confirmar marcação: ' . $ex->getMessage());

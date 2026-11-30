@@ -71,5 +71,24 @@ foreach (['config/reviews.php', 'config/mailer.php', 'config/mailer_codigo.php',
     ok(!preg_match('/CURLOPT_SSL_VERIFY(PEER|HOST)\s*(=>|,)\s*(false|0)/i', $codigo), "$f não desliga a verificação SSL");
 }
 
+// Ícone de cada serviço no site (as mesmas regras da app)
+if (!is_file("$raiz/config/servicos_icones.php")) {
+    ok(false, 'config/servicos_icones.php existe');
+} else {
+    require_once "$raiz/config/servicos_icones.php";
+    foreach ([
+        'Corte de cabelo' => 'corte', 'Degradê' => 'corte', 'Fade clássico' => 'corte',
+        'Barba' => 'barba', 'Barboterapia' => 'barba',
+        'Corte + Barba' => 'corte_barba', 'Cabelo e barba' => 'corte_barba',
+        'Alisamento' => 'tratamento', 'Coloração' => 'tratamento', 'Madeixas' => 'tratamento',
+        'Sobrancelha' => 'outro', '' => 'outro',
+    ] as $nome => $tipo) {
+        ok(tipoServico($nome) === $tipo, "tipo de \"$nome\" → $tipo");
+    }
+    $svg = iconeServico('barba');
+    ok(str_starts_with($svg, '<svg') && str_contains($svg, 'currentColor') && str_contains($svg, 'aria-hidden="true"'), 'ícone em SVG, na cor do texto e escondido dos leitores de ecrã');
+    ok(iconeServico('desconhecido') === iconeServico('outro'), 'tipo desconhecido usa o ícone por omissão');
+}
+
 echo "\n$TOTAL testes, $FALHAS falhas\n";
 exit($FALHAS > 0 ? 1 : 0);

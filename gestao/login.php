@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             unset($_SESSION['login_2fa']);
             $passo2fa = false;
             $erro = "Demasiadas tentativas. Tenta daqui a {$espera} minuto" . ($espera > 1 ? 's' : '') . '.';
-        } elseif ($u && !empty($u['totp_ativo']) && totpVerificar((string)$u['totp_segredo'], $codigo, time())) {
+        } elseif ($u && !empty($u['totp_ativo']) && totpAceitar($pdo, (int)$u['id'], (string)$u['totp_segredo'], $codigo)) {
             limparTentativas($pdo, $u['email']);
             iniciarSessaoUtilizador($u);
             header('Location: index.php');

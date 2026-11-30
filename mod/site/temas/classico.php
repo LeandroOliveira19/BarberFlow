@@ -168,6 +168,8 @@ $iconMail  = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M
         .card-servico { position: relative; overflow: hidden; display: flex; flex-direction: column; background: linear-gradient(rgba(255,255,255,0.06), rgba(255,255,255,0.015)); padding: 2rem 1.9rem; border-radius: var(--raio); border: 1px solid var(--border); transition: opacity 0.8s ease, transform 0.8s ease, border-color 0.4s; }
         .card-servico.active:hover { border-color: rgba(255,255,255,0.2); }
         .card-servico h3 { font-family: var(--font-heading); font-size: 1.2rem; margin-bottom: 0.3rem; }
+        .icone-servico { width: 48px; height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.1rem;
+                         color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); }
         .card-servico .duracao { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; }
         .card-servico .desc { color: var(--text-muted); font-size: 0.97rem; flex: 1; }
         .card-rodape { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1.5rem; }
@@ -313,6 +315,7 @@ $iconMail  = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M
         <div class="grid-servicos">
             <?php foreach ($servicos as $i => $s): ?>
                 <article class="card-servico reveal" style="--i: <?= (int)$i % 6 ?>">
+                    <span class="icone-servico"><?= iconeServico(tipoServico((string)$s['nome'])) ?></span>
                     <h3><?= e($s['nome']) ?></h3>
                     <p class="duracao">Duração: <?= e($s['duracao_minutos']) ?> min</p>
                     <p class="desc"><?= e($s['descricao'] ?? '') ?></p>

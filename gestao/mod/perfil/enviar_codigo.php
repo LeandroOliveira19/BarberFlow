@@ -13,6 +13,12 @@ $st = $pdo->prepare("SELECT nome, email FROM utilizadores WHERE id = ? AND barbe
 $st->execute([$uid, $bid]);
 $u = $st->fetch(PDO::FETCH_ASSOC);
 
+$forcado = (($_SESSION['precisa_alterar_password'] ?? 0) == 1);
+if (!podeCriarCodigo($pdo, $uid, 'alterar_password')) {
+    flash('erro', 'Pediste demasiados códigos. Espera 15 minutos e tenta de novo.');
+    redirecionar(urlModulo('perfil', 'editar', $forcado ? ['force' => 1] : []));
+}
+
 $codigo  = criarCodigoSeguranca($pdo, $uid, 'alterar_password');
 $enviado = enviarCodigoSegurancaEmail((string)$u['email'], (string)$u['nome'], $codigo, 'alterar_password');
 
@@ -23,5 +29,4 @@ $texto = $enviado
 if (mostrarCodigoNoEcra($enviado)) $texto .= " Código: {$codigo}";
 flash($enviado || mostrarCodigoNoEcra($enviado) ? 'sucesso' : 'erro', $texto);
 
-$forcado = (($_SESSION['precisa_alterar_password'] ?? 0) == 1);
 redirecionar(urlModulo('perfil', 'editar', $forcado ? ['force' => 1] : []));

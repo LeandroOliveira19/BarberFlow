@@ -28,7 +28,19 @@ if (!isset($_SESSION['utilizador_id'], $_SESSION['barbearia_id'], $_SESSION['tip
     exit;
 }
 
+// Senha mudada noutro sítio ou conta desativada: esta sessão deixa de valer
+require_once __DIR__ . '/../config/contas.php';
+if (!sessaoAindaValida($pdo, (int)$_SESSION['utilizador_id'], (int)($_SESSION['sessao_versao'] ?? 0))) {
+    session_destroy();
+    header('Location: login.php');
+    exit;
+}
+
 $perfil  = $_SESSION['tipo'] === 'gestor' ? 'gestor' : 'barbeiro';
+
+// Lembretes por email do dia seguinte (no máximo de 10 em 10 min)
+require_once __DIR__ . '/../config/emails_marcacao.php';
+enviarLembretes($pdo, (int)$_SESSION['barbearia_id']);
 $eGestor = $perfil === 'gestor';
 $bid     = (int)$_SESSION['barbearia_id'];
 

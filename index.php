@@ -20,6 +20,7 @@ $MODULOS = [
     'site'      => ['ver'],
     'marcar'    => ['formulario'],
     'verificar' => ['formulario'],
+    'cancelar'  => ['formulario'],
 ];
 
 /* ---------- 1. Barbearia (multi-tenant: sempre pelo slug, resolvido aqui) ---------- */
@@ -38,6 +39,10 @@ if (!$barbearia) {
 }
 $_GET['slug'] = $barbearia['slug'];   // os módulos leem o slug daqui
 
+// Lembretes por email do dia seguinte (no máximo de 10 em 10 min)
+require_once __DIR__ . '/config/emails_marcacao.php';
+enviarLembretes($pdo, (int)$barbearia['id']);
+
 /* ---------- 2. Módulo e ação ---------- */
 $modulo = lerParametro('m', 'site');
 $acao   = lerParametro('a', $MODULOS[$modulo][0] ?? 'ver');
@@ -49,7 +54,7 @@ if (!validarModulo($modulo, $acao, $MODULOS) || !is_file(__DIR__ . "/mod/$modulo
 /* ---------- 3. CSRF em todos os pedidos POST ---------- */
 // Se o CSRF falhar, o formulário não grava nada mas mantém o que o cliente escreveu
 $csrfValido = $_SERVER['REQUEST_METHOD'] !== 'POST' || csrfValido();
-if (!$csrfValido && !in_array($modulo, ['marcar', 'verificar'], true)) {
+if (!$csrfValido && !in_array($modulo, ['marcar', 'verificar', 'cancelar'], true)) {
     redirecionar(urlModulo($modulo, $MODULOS[$modulo][0], ['slug' => $barbearia['slug']]));
 }
 

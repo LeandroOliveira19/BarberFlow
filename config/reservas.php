@@ -352,14 +352,14 @@ function notaComRasto(?string $notas, string $linha): string {
     return $notas === '' ? $linha : $notas . "\n" . $linha;
 }
 
-function cancelarMarcacaoCliente(PDO $pdo, array $m): void {
+function cancelarMarcacaoCliente(PDO $pdo, array $m, string $origem = 'na app'): void {
     $bid = (int)$m['barbearia_id'];
     $cfg = configBarbearia($pdo, $bid);
     $pdo->beginTransaction();
     try {
         $atual = marcacaoParaAlterar($pdo, (int)$m['id'], $bid);
         exigirAlteravel($atual, $cfg);
-        $nota = notaComRasto($atual['notas'], 'Cancelada pelo cliente na app em ' . date('d/m H:i'));
+        $nota = notaComRasto($atual['notas'], "Cancelada pelo cliente $origem em " . date('d/m H:i'));
         $pdo->prepare("UPDATE marcacoes SET estado = 'cancelada', notas = ? WHERE id = ? AND barbearia_id = ?")
             ->execute([$nota, (int)$m['id'], $bid]);
         $pdo->commit();

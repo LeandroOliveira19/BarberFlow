@@ -48,11 +48,16 @@ function totpCodigo(string $segredoB32, int $instante, int $periodo = 30, int $d
 
 /** Aceita o código do período atual e de ±$janela períodos (relógios ligeiramente desacertados). */
 function totpVerificar(string $segredoB32, string $codigo, int $instante, int $janela = 1): bool {
-    if (!preg_match('/^\d{6}$/', $codigo) || base32Decodificar($segredoB32) === null) return false;
+    return totpPasso($segredoB32, $codigo, $instante, $janela) !== null;
+}
+
+/** Número do período de 30 s a que o código pertence (null se o código estiver errado). */
+function totpPasso(string $segredoB32, string $codigo, int $instante, int $janela = 1): ?int {
+    if (!preg_match('/^\d{6}$/', $codigo) || base32Decodificar($segredoB32) === null) return null;
     for ($i = -$janela; $i <= $janela; $i++) {
-        if (hash_equals(totpCodigo($segredoB32, $instante + $i * 30), $codigo)) return true;
+        if (hash_equals(totpCodigo($segredoB32, $instante + $i * 30), $codigo)) return intdiv($instante, 30) + $i;
     }
-    return false;
+    return null;
 }
 
 /** URI lido pelas apps autenticadoras (é o conteúdo do QR code). */

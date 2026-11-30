@@ -22,6 +22,7 @@ if (!senhaValida($nova)) {
 } else {
     definirSenha($pdo, $uid, $nova);
     $_SESSION['precisa_alterar_password'] = 0;
+    $_SESSION['sessao_versao'] = (int)($_SESSION['sessao_versao'] ?? 0) + 1;   // esta sessão continua; as outras caem
     flash('sucesso', 'Password alterada com sucesso!');
     redirecionar(urlModulo('perfil', 'editar'));
 }

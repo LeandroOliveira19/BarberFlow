@@ -48,6 +48,26 @@ function iniciarSessaoUtilizador(array $u): void {
     $_SESSION['barbearia_id']    = (int)$u['barbearia_id'];
     $_SESSION['tipo']            = $u['tipo'];
     $_SESSION['precisa_alterar_password'] = (int)($u['precisa_alterar_password'] ?? 0);
+    $_SESSION['sessao_versao']   = (int)($u['sessao_versao'] ?? 0);
+}
+
+/** A sessão continua válida se a conta estiver ativa e a senha não tiver mudado desde o login. */
+function sessaoAindaValida(PDO $pdo, int $uid, int $versao): bool {
+    $st = $pdo->prepare("SELECT sessao_versao FROM utilizadores WHERE id = ? AND ativo = 1");
+    $st->execute([$uid]);
+    $atual = $st->fetchColumn();
+    return $atual !== false && (int)$atual === $versao;
+}
+
+/** Código 2FA certo e ainda não usado (cada código só serve uma vez). */
+function totpAceitar(PDO $pdo, int $uid, string $segredo, string $codigo): bool {
+    require_once __DIR__ . '/totp.php';
+    $passo = totpPasso($segredo, $codigo, time());
+    if ($passo === null) return false;
+    // Só um pedido consegue gravar este passo: o mesmo código usado duas vezes falha na segunda
+    $up = $pdo->prepare("UPDATE utilizadores SET totp_ultimo_passo = ? WHERE id = ? AND (totp_ultimo_passo IS NULL OR totp_ultimo_passo < ?)");
+    $up->execute([$passo, $uid, $passo]);
+    return $up->rowCount() === 1;
 }
 
 /* ---------- Senhas e códigos de segurança por email ---------- */
@@ -61,6 +81,16 @@ function senhaValida(string $s): bool {
 }
 
 const SENHA_REGRA = 'A senha tem de ter pelo menos 8 caracteres, com letras e números.';
+
+const CODIGO_SEG_MAX_PEDIDOS = 3;   // por conta e finalidade, em 15 minutos
+
+/** Ainda pode pedir um código novo? (no máximo 3 em 15 minutos) */
+function podeCriarCodigo(PDO $pdo, int $uid, string $finalidade): bool {
+    $st = $pdo->prepare("SELECT COUNT(*) FROM codigos_seguranca
+                         WHERE utilizador_id = ? AND finalidade = ? AND criado_em > NOW() - INTERVAL 15 MINUTE");
+    $st->execute([$uid, $finalidade]);
+    return (int)$st->fetchColumn() < CODIGO_SEG_MAX_PEDIDOS;
+}
 
 /** Cria um código de 6 dígitos (só o hash fica na BD) e invalida os anteriores da mesma finalidade. */
 function criarCodigoSeguranca(PDO $pdo, int $uid, string $finalidade): string {
@@ -89,9 +119,9 @@ function validarCodigoSeguranca(PDO $pdo, int $uid, string $finalidade, string $
     return false;
 }
 
-/** Grava a senha nova (hash) e tira a obrigação de a mudar. */
+/** Grava a senha nova (hash), tira a obrigação de a mudar e faz cair as outras sessões. */
 function definirSenha(PDO $pdo, int $uid, string $senha): void {
-    $pdo->prepare("UPDATE utilizadores SET password_hash = ?, precisa_alterar_password = 0 WHERE id = ?")
+    $pdo->prepare("UPDATE utilizadores SET password_hash = ?, precisa_alterar_password = 0, sessao_versao = sessao_versao + 1 WHERE id = ?")
         ->execute([password_hash($senha, PASSWORD_DEFAULT), $uid]);
 }
 

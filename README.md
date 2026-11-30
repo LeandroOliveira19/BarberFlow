@@ -67,6 +67,7 @@ uploads/             Fotografias dos barbeiros (criada pelo sistema; fora do git
      1. `2026-11-10_movimentos_stock.sql`
      2. `2026-11-11_marcacoes_para_nome.sql`
      3. `2026-11-13_seguranca_contas.sql`
+     4. `2026-11-30_lembretes_e_seguranca.sql`
      4. opcional: `utilizadores_teste.sql`
 3. **Configuração** (pasta `config/`):
    - copia `db.example.php` para **`db.php`** (não precisa de edição);
@@ -132,6 +133,11 @@ pedido ──► index.php ──► 1. sessão / barbearia válida?   (não →
   2. juntar-lhe a ação na lista `$MODULOS` do perfil, em `gestao/index.php`;
   3. se for para aparecer no menu, juntá-lo a `gestao/layout/menu.php`.
 
+## Emails das marcações
+
+- **Confirmação:** depois de confirmar o código (site ou app), o cliente recebe o resumo e um link para **cancelar** (`?m=cancelar&a=formulario`).
+- **Lembrete no dia anterior:** sem cron na UA, os lembretes são verificados quando alguém usa o site, a app ou a gestão (no máximo de 10 em 10 min por barbearia). Vão para marcações confirmadas nas próximas 24 h; cada uma só recebe um (`marcacoes.lembrete_email_em`).
+
 ## Segurança (resumo)
 
 | Proteção | Como |
@@ -139,11 +145,12 @@ pedido ──► index.php ──► 1. sessão / barbearia válida?   (não →
 | Perfis | Lista branca de módulos por perfil; o barbeiro só vê os seus dados |
 | Separação entre barbearias | Todas as consultas filtram por `barbearia_id` |
 | Formulários e base de dados | CSRF em todos os POST; *prepared statements*; saída escapada |
-| Senhas | bcrypt; regra de 8+ caracteres com letras e números; mudar ou recuperar com código por email (OTP) |
-| Login | **2FA (TOTP)** opcional; limite de tentativas; sessão regenerada |
+| Senhas | bcrypt; regra de 8+ caracteres com letras e números; mudar ou recuperar com código por email (máx. 3 códigos em 15 min); ao mudar a senha, as outras sessões caem |
+| Login | **2FA (TOTP)** opcional (cada código só serve uma vez); limite de tentativas; sessão regenerada; conta desativada perde a sessão |
 | Cookies | `HttpOnly` + `SameSite=Lax` + `use_strict_mode` |
 | Convites de barbeiros | Link de uso único, 48 h; só o hash fica na BD |
 | App | Tokens **JWT HS256** |
+| Cancelar pelo email | Link com HMAC-SHA256 do id e do cliente; o POST pede CSRF e respeita o prazo da barbearia |
 | Testes | Uma auditoria automática prova que um barbeiro não faz ações de gestor e que um gestor de outra barbearia não lê nem altera nada |
 
 Detalhes no [relatório](docs/relatorio.md#4-segurança).

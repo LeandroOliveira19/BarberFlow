@@ -23,6 +23,9 @@ set_exception_handler(function (Throwable $e): void {
 function h_barbearia(PDO $pdo, array $p): never {
     $b   = resolverBarbearia($pdo, $p[0]);
     $cfg = configBarbearia($pdo, $b['id']);
+    // A app abre o Início: aproveita para enviar os lembretes do dia seguinte (no máximo de 10 em 10 min)
+    require_once __DIR__ . '/../../config/emails_marcacao.php';
+    enviarLembretes($pdo, $b['id']);
     $hora = function (string $chave) use ($cfg): ?string {
         $v = (string)($cfg[$chave] ?? '');
         return preg_match('/^(\d{1,2}):(\d{2})/', $v, $m) ? sprintf('%02d:%s', (int)$m[1], $m[2]) : null;
@@ -164,6 +167,8 @@ function h_verificar(PDO $pdo, array $p): never {
     exigirTokenPendente($m, $corpo); // também garante que o segredo é válido antes de confirmar
     $codigo = $corpo['codigo'] ?? '';
     $ok = verificarCodigo($pdo, $m, is_scalar($codigo) ? (string)$codigo : '');
+    require_once __DIR__ . '/../../config/emails_marcacao.php';
+    enviarConfirmacaoMarcacao($pdo, (int)$ok['id']);
     responder([
         'marcacao_id' => (int)$ok['id'],
         'estado'      => $ok['estado'],
