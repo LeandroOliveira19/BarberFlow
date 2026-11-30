@@ -97,7 +97,8 @@ Os pedidos HTTPS para fora (Apify e Brevo) usam a lista de certificados do proje
 1. **BD (phpMyAdmin da UA):** correr os ficheiros novos de `sql/`.
 2. **Ficheiros:** copiar as pastas do projeto para `projeto/` no servidor, **exceto** `config/db.php`, `config/credenciais.php`, `api/v1/tests/` e `docs/`.
 3. **No servidor:** o `credenciais.php` tem de ter `'api_codigo_se_email_falhar' => true`.
-4. **Reviews do Google:** ficam guardadas 24 h na própria BD (tabela `configuracoes`, chaves `cache_reviews*`), porque o servidor da UA não deixa o PHP escrever ficheiros. Se o Apify falhar, o site mostra as últimas e só volta a tentar 30 min depois.
+4. **Brevo (emails):** os IPs de saída da UA (`193.136.80.10` e `193.136.80.11`) têm de estar em *Security → Authorised IPs* na conta da Brevo; sem isso a Brevo responde 401 "unrecognised IP address" e o site mostra "Não foi possível enviar o email".
+5. **Reviews do Google:** ficam guardadas 24 h na própria BD (tabela `configuracoes`, chaves `cache_reviews*`), porque o servidor da UA não deixa o PHP escrever ficheiros. Se o Apify falhar, o site mostra as últimas e só volta a tentar 30 min depois.
 
 ## Testes automáticos
 
