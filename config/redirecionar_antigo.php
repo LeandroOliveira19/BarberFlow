@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Compatibilidade: as páginas antigas (gestao/agenda.php, publico/marcar.php, ...) passaram a ser módulos.
- * Cada ficheiro antigo chama esta função para enviar o visitante para o URL novo, mantendo os parâmetros.
- */
+// As páginas antigas usam isto para mandar o visitante para o endereço novo.
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 function redirecionarParaModulo(string $index, string $modulo, string $acao): never {

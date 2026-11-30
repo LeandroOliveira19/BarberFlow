@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: perfil / alterar_password (POST). Exige o código enviado por email (perfil / enviar_codigo).
-// O CSRF e a sessão já foram validados pelo gestao/index.php.
+// Muda a senha (POST), com o código enviado por email.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('perfil', 'editar'));
 

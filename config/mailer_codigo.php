@@ -3,11 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/certificados.php';
 
-/**
- * Envia o código de confirmação de uma marcação (usado por publico/marcar.php, publico/verificar.php e api/v1).
- * Domínios reservados para testes (RFC 2606/6761: example.com/.net/.org, .test, .invalid, .example) não recebem
- * email nunca — não se gasta a quota do Brevo com eles.
- */
+// Envia o código de confirmação da marcação (pela Brevo). Emails de teste (example.com, .test) não recebem nada.
 function enviarCodigoEmail(string $destinatario, string $nomeBarbearia, string $codigo, string $emailBarbearia = ''): bool {
     if (!filter_var($destinatario, FILTER_VALIDATE_EMAIL)) return false;
     if (defined('ENVIAR_EMAIL') && ENVIAR_EMAIL === false) return false;

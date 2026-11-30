@@ -3,16 +3,12 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/certificados.php';
 
-/**
- * Emails das contas da gestão (códigos de segurança e convites), pela API do Brevo, como o mailer_codigo.php.
- * Devolvem false se o email não sair (sem chave, domínio de testes, servidor sem acesso externo como a UA):
- * quem chama decide então se mostra o código/link no ecrã (config/politica_codigo.php).
- */
+// Emails das contas da gestão (códigos e convites). Devolvem false se o email não sair.
 
 function enviarEmailBrevo(string $para, string $assunto, string $html): bool {
     if (!filter_var($para, FILTER_VALIDATE_EMAIL)) return false;
     if (defined('ENVIAR_EMAIL') && ENVIAR_EMAIL === false) return false;
-    // Domínios reservados para testes (RFC 2606/6761) nunca recebem email
+    // Emails de teste (example.com, .test...) nunca recebem nada
     if (preg_match('/@(example\.(com|net|org)|[^@]+\.(test|invalid|example))$/i', $para)) return false;
     $cred = require __DIR__ . '/credenciais.php';
     $apiKey = (string)($cred['brevo_api_key'] ?? '');

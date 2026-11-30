@@ -1,7 +1,5 @@
 <?php
-// Menu lateral da gestão (incluído por gestao/index.php).
-// Grupos com ícones, contadores e o utilizador no fundo. Só mostra as opções permitidas ao perfil ($MODULOS[$perfil]).
-// Define também $tituloPagina e $barbeariaMenu, usados pelo cabeçalho fixo (gestao/index.php).
+// Menu lateral da gestão: só mostra as opções do perfil.
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 /** Ícones de linha (SVG, traço com currentColor) por módulo. */

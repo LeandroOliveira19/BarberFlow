@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: definicoes / editar — incluído por gestao/index.php
-// Listas agrupadas tipo iOS. A validação está em config/formularios.php (usada pelo guardar.php).
-// A aparência do site (layout, fonte, cores) não aparece aqui: é configurada pelo administrador do BarberFlow.
+// Definições da barbearia. A aparência do site não se muda aqui.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/../../../config/formularios.php';

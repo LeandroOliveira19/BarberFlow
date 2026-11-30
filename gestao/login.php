@@ -1,13 +1,6 @@
 <?php
 declare(strict_types=1);
-/**
- * Login da gestão (fora do index.php, como a atividade 06: é a única página que não exige sessão).
- *  - CSRF no formulário; limite de tentativas por email e por IP (config/contas.php);
- *  - session_regenerate_id no fim do login;
- *  - 2.º fator (app autenticadora, TOTP) quando a conta o tem ativo: a sessão fica em "login_2fa"
- *    sem utilizador_id, por isso nenhuma página da gestão abre antes do código certo;
- *  - cookie "Lembrar o meu email".
- */
+// Login da gestão, com limite de tentativas e 2FA quando a conta o tem ligado.
 require __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/modular.php';
 require_once __DIR__ . '/../config/contas.php';
@@ -45,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($passo2fa && isset($_POST['codigo_2fa'])) {
         $u = carregarUtilizador($pdo, 'id', (int)$_SESSION['login_2fa']['id']);
         $codigo = preg_replace('/\D/', '', (string)$_POST['codigo_2fa']);
-        // Revisão final I2: os códigos errados contam no mesmo limite da conta (email/IP) — repetir a senha não reinicia nada
+        // Os códigos errados contam para o mesmo limite de tentativas
         if ($u && ($espera = tentativasExcedidas($pdo, (string)$u['email'], $ip))) {
             unset($_SESSION['login_2fa']);
             $passo2fa = false;
@@ -76,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erro = "Demasiadas tentativas. Tenta daqui a {$espera} minuto" . ($espera > 1 ? 's' : '') . '.';
         } else {
             $u = carregarUtilizador($pdo, 'email', $email);
-            // Revisão final I4: sem conta, faz-se o mesmo trabalho (bcrypt) para o tempo de resposta não revelar que emails existem
+            // Sem conta, demora o mesmo tempo (para não revelar que emails existem)
             if (!$u) password_verify($password, LOGIN_HASH_FICTICIO);
             if ($u && contaPorAtivar($u)) {
                 $erro = 'Ativa a conta pelo link que recebeste por email (ou pede ao gestor um novo convite).';
@@ -105,6 +98,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login — BarberFlow</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/icone.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/icone-32.png">
+    <link rel="apple-touch-icon" href="../assets/img/icone-180.png">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/efeitos.css">
     <link rel="stylesheet" href="../assets/css/entrada-gestao.css">

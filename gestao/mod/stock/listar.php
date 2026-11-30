@@ -14,15 +14,11 @@ $CATEGORIAS = [
     'brinde'   => 'Brindes',
 ];
 
-// =========================================================
-// FILTROS (GET)
-// =========================================================
+// Filtros
 $filtro_busca  = trim($_GET['q'] ?? '');
 $filtro_estado = $_GET['estado'] ?? '';
 
-// =========================================================
-// MODOS DE FORMULÁRIO DO GESTOR (editar / transferir)
-// =========================================================
+// Formulários do gestor (editar e transferir)
 $editar = null;
 $transferir = null;
 if ($eGestor && isset($_GET['editar'])) {
@@ -36,9 +32,7 @@ if ($eGestor && isset($_GET['transferir'])) {
     $transferir = $stmt->fetch();
 }
 
-// =========================================================
-// QUERIES DE LISTAGEM (os que estão em falta vêm primeiro)
-// =========================================================
+// Listagem (os produtos em falta primeiro)
 $materiais = [];
 $bancadas_disponiveis = [];
 $pendentes_por_material = [];

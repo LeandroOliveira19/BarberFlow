@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-// Parte partilhada do Perfil (não é uma ação: começa por "_" e não está na lista branca):
-// 1) pedir o código por email; 2) escrever o código e a senha nova.
+// Mudar a senha: pedir o código por email e depois escrever o código e a senha nova.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 ?>
 <p style="color: var(--muted); margin-bottom: 1rem; font-size: 0.9rem;">

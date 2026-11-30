@@ -1,8 +1,5 @@
 <?php
-/**
- * config/marcacoes.php — lógica partilhada de marcações (site público + gestão)
- * Usar com: require_once __DIR__ . '/../config/marcacoes.php';
- */
+// Funções das marcações usadas pelo site e pela gestão.
 declare(strict_types=1);
 
 date_default_timezone_set('Europe/Lisbon');
@@ -41,7 +38,7 @@ function dataExtenso(DateTime $d): string {
 function paraMinutos(string $hhmm, int $padrao): int {
     return preg_match('/^(\d{1,2}):(\d{2})/', $hhmm, $m) ? ((int)$m[1] * 60 + (int)$m[2]) : $padrao;
 }
-/** Data/hora atual no formato da BD. Usamos sempre a hora do PHP (e não NOW()) para não haver desvios de fuso. */
+/** Data e hora atuais no formato da BD (hora do PHP, para não haver diferenças de fuso). */
 function agoraSql(): string { return date('Y-m-d H:i:s'); }
 
 /* ---------- Configuração da barbearia ---------- */
@@ -78,7 +75,7 @@ function intervaloMinutos(array $cfg): int {
 }
 
 /* ---------- Barbeiros que se podem reservar ---------- */
-/** Barbeiros ativos; se a barbearia não tiver nenhum, usa os gestores ativos (caso de barbearias de 1 pessoa). */
+/** Barbeiros ativos; sem barbeiros, usa os gestores (barbearia de uma pessoa). */
 function barbeirosReservaveis(PDO $pdo, int $bid): array {
     foreach (['barbeiro', 'gestor'] as $tipo) {
         $st = $pdo->prepare("SELECT id, nome FROM utilizadores WHERE barbearia_id = ? AND ativo = 1 AND tipo = ? ORDER BY nome");
@@ -90,11 +87,7 @@ function barbeirosReservaveis(PDO $pdo, int $bid): array {
 }
 
 /* ---------- Disponibilidade ---------- */
-/**
- * Janelas de trabalho (em minutos) de um barbeiro num dia da semana ISO.
- * Se o barbeiro tiver horário próprio em horarios_barbeiro, usa-o (limitado ao horário da barbearia);
- * se não tiver nenhum registo, usa o horário geral da barbearia.
- */
+/** Horas de trabalho do barbeiro nesse dia (o horário dele ou, se não tiver, o da barbearia). */
 function janelasDoDia(PDO $pdo, int $barbeiroId, int $diaIso, int $abre, int $fecha): array {
     $st = $pdo->prepare("SELECT dia_semana, hora_inicio, hora_fim FROM horarios_barbeiro WHERE barbeiro_id = ? AND ativo = 1");
     $st->execute([$barbeiroId]);
@@ -111,11 +104,7 @@ function janelasDoDia(PDO $pdo, int $barbeiroId, int $diaIso, int $abre, int $fe
     return $janelas;
 }
 
-/**
- * Inícios livres ("HH:MM") de um barbeiro num dia, para um serviço de $duracao minutos.
- * Ocupam horário: marcações confirmadas/concluídas e as pendentes de verificação cujo prazo ainda não terminou.
- * Com $bloquear = true usa FOR UPDATE (verificação final dentro da transação).
- */
+/** Horas livres ("HH:MM") do barbeiro nesse dia para um serviço com esta duração. */
 function slotsLivres(PDO $pdo, int $bid, int $barbeiroId, DateTime $dia, int $duracao, array $cfg, bool $bloquear = false, int $ignorarMarcacaoId = 0): array {
     if (!in_array((int)$dia->format('N'), diasFuncionamento($cfg), true)) return [];
 

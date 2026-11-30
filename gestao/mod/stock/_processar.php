@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// stock: processamento original do formulário; cada ação define $acao e inclui este ficheiro (não é uma ação)
+// Trata os formulários do stock (cada ação define $acao e inclui este ficheiro).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 

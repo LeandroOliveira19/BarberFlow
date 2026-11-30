@@ -4,8 +4,7 @@ declare(strict_types=1);
 if (count(get_included_files()) === 1) { header('Location: ../../../index.php'); exit; }
 
 /**
- * Layout CLÁSSICO — BarberFlow
- * 
+ * Tema Clássico do site
  * @var array $barbearia
  * @var array $config
  * @var array $servicos
@@ -94,7 +93,6 @@ $iconMail  = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M
     <meta property="og:title" content="<?= e($nome) ?>">
     <meta property="og:description" content="<?= e($slogan) ?>">
     <?php if (getConfig($config, 'tema_hero', '')): ?><meta property="og:image" content="<?= e(getConfig($config, 'tema_hero', '')) ?>"><?php endif; ?>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✂️</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=<?= e($fonteUrl) ?>:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">

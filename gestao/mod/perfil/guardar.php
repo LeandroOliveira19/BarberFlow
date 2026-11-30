@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: perfil / guardar (POST) — dados pessoais, foto e (só barbeiros) perfil público. O CSRF já foi validado pelo index.php.
-// As regras de cada campo estão em config/formularios.php (validarPerfil).
+// Guarda o perfil (POST). As regras estão em config/formularios.php.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('perfil', 'editar'));
@@ -24,7 +23,7 @@ $dadosPost = $_POST + array_map(fn($v) => (string)($v ?? ''), [
     'bio' => $atual['bio'], 'instagram' => $atual['instagram'], 'foto_url' => $atual['foto_url'],
 ]);
 
-// Foto: um ficheiro enviado tem prioridade; depois a ligação escrita; senão mantém o ficheiro que já lá estava
+// Foto: primeiro o ficheiro enviado, depois a ligação, senão fica a que já existia
 $fotoGuardada = (string)($atual['foto_url'] ?? '');
 if (trim((string)($dadosPost['foto_url'] ?? '')) === '' && $fotoGuardada !== '' && !preg_match('#^https?://#i', $fotoGuardada)) {
     $dadosPost['foto_url'] = $fotoGuardada;

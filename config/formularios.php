@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Validação dos formulários de Definições e de Perfil da gestão (funções puras, testadas em web_rotas.php).
- * Cada função devolve ['erro' => ?string, ...valores já limpos]. A primeira regra que falhar dá a mensagem.
- */
+// Validação das Definições e do Perfil. Devolve o primeiro erro ou os valores já limpos.
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 const FONTES_TITULO   = ['Cinzel', 'Playfair Display', 'Montserrat', 'Outfit'];
@@ -22,7 +19,7 @@ function ligacaoValida(string $v): bool {
     return $v === '' || (strlen($v) <= 500 && preg_match('#^https?://[^\s<>"]+$#i', $v) === 1 && filter_var($v, FILTER_VALIDATE_URL) !== false);
 }
 
-/** Telefone: tira espaços, pontos e hífenes; aceita um "+" inicial e 9 a 15 dígitos. Devolve null se for inválido. */
+/** Telefone com 9 a 15 dígitos (pode começar por "+"); null se for inválido. */
 function telefoneLimpo(string $v): ?string {
     $v = preg_replace('/[\s.\-()]/', '', $v) ?? '';
     if ($v === '') return '';
@@ -30,12 +27,12 @@ function telefoneLimpo(string $v): ?string {
 }
 
 /** @return array{erro: ?string, nome: string, morada: string, configs: array<string,string>} */
-/** Imagem enviada para a pasta da própria barbearia: uploads/barbearias/<id>/<nome>.jpg|png|webp */
+/** Imagem enviada para a pasta da barbearia. */
 function imagemDaBarbearia(string $v, int $bid): bool {
     return $bid > 0 && preg_match('#^uploads/barbearias/' . $bid . '/[A-Za-z0-9_-]+\.(jpg|png|webp)$#', $v) === 1;
 }
 
-/** $bid: barbearia da sessão; as imagens do site podem ser ligações http(s) ou ficheiros enviados para a pasta dela. */
+/** As imagens do site podem ser ligações ou ficheiros enviados. */
 function validarDefinicoes(array $post, int $bid = 0): array {
     $t = fn(string $k): string => trim((string)($post[$k] ?? ''));
     $nome = $t('nome');
@@ -112,10 +109,7 @@ function validarDefinicoes(array $post, int $bid = 0): array {
     return $res;
 }
 
-/**
- * Dados do perfil. O gestor não aparece no site, por isso só o barbeiro tem especialidades, biografia e Instagram.
- * @return array{erro: ?string, dados: array<string,?string>}
- */
+/** Dados do perfil (especialidades, bio e Instagram só para barbeiros). */
 function validarPerfil(array $post, bool $eBarbeiro): array {
     $t = fn(string $k): string => trim((string)($post[$k] ?? ''));
     $falha = fn(string $msg): array => ['erro' => $msg, 'dados' => []];

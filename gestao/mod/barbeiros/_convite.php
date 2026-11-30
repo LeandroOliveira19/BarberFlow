@@ -7,11 +7,7 @@ require_once __DIR__ . '/../../../config/contas.php';
 require_once __DIR__ . '/../../../config/mailer_contas.php';
 require_once __DIR__ . '/../../../config/politica_codigo.php';
 
-/**
- * Envia o email do convite e prepara a mensagem para o gestor. Se o email não sair (ex.: servidor da UA)
- * ou em desenvolvimento, o link fica na sessão para a lista o mostrar com um botão "Copiar"
- * (o gestor envia-o por WhatsApp). O link é como uma senha: não vai para as mensagens flash.
- */
+/** Envia o convite por email; se falhar, a lista mostra o link para o gestor o copiar. */
 function enviarConviteEAvisar(PDO $pdo, int $bid, string $nome, string $email, string $token): void {
     $st = $pdo->prepare("SELECT nome FROM barbearias WHERE id = ?");
     $st->execute([$bid]);

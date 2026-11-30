@@ -1,7 +1,4 @@
-/*
- * Ecrãs de entrada da gestão (login.php, ativar.php, recuperar.php): uma caixa de vidro fosco
- * sobre o gradiente animado (assets/css/efeitos.css). A caixa chama-se .login-box no login e .caixa nos outros.
- */
+/* Login, ativar conta e recuperar senha: caixa de vidro fosco sobre o fumo dourado. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root { --destaque: #cda47c; --texto: #f5f5f7; --texto-2: #86868b; --linha: rgba(255, 255, 255, 0.08); }
 

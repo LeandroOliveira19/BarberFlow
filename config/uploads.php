@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Guardar imagens enviadas a partir do dispositivo (fotografia do perfil, imagens do site da barbearia).
- * Aceita só JPG, PNG e WEBP até 2 MB, confirmados pelo conteúdo do ficheiro (não só pela extensão).
- */
+// Imagens enviadas do dispositivo: só JPG, PNG ou WEBP até 2 MB.
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 const IMAGEM_MAX_BYTES = 2 * 1024 * 1024;
@@ -15,10 +12,7 @@ function imagemFoiEnviada(?array $ficheiro): bool {
     return $ficheiro !== null && ($ficheiro['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
 }
 
-/**
- * Valida e move a imagem para $pastaAbs, com o nome "$prefixo_<tempo>_<aleatório>.<ext>".
- * @return array{erro: ?string, nome: ?string} nome do ficheiro gravado (sem a pasta)
- */
+/** Valida a imagem e guarda-a na pasta com um nome novo. */
 function guardarImagemEnviada(array $ficheiro, string $pastaAbs, string $prefixo): array {
     $erro = fn(string $m): array => ['erro' => $m, 'nome' => null];
     if (($ficheiro['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int)$ficheiro['size'] > IMAGEM_MAX_BYTES) {

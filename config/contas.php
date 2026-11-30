@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Regras das contas da gestão (gestor/barbeiro): limite de tentativas de login, início de sessão,
- * códigos de segurança por email (mudar/recuperar senha) e convites de barbeiros.
- * Usado por gestao/login.php, gestao/recuperar.php, gestao/ativar.php e pelos módulos perfil/barbeiros.
- */
+// Contas da gestão: tentativas de login, sessão, códigos de segurança e convites.
 
 const LOGIN_MAX_POR_EMAIL = 5;    // falhas por email em LOGIN_JANELA_MIN minutos
 const LOGIN_MAX_POR_IP    = 20;   // falhas por IP na mesma janela
@@ -133,10 +129,7 @@ function linkAtivacao(string $token): string {
     return ($https ? 'https' : 'http') . '://' . $host . $dir . '/ativar.php?t=' . $token;
 }
 
-/**
- * Termina qualquer sessão aberta neste browser (ex.: a do gestor que abriu o link de convite no próprio PC).
- * Sem isto, depois de ativar uma conta ou recuperar uma senha, o login.php via a sessão antiga e entrava nela.
- */
+/** Fecha a sessão aberta neste browser (para não se entrar na conta de outra pessoa). */
 function terminarSessaoAtual(): void {
     $_SESSION = [];
     session_regenerate_id(true);

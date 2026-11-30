@@ -1,14 +1,8 @@
 /*
- * Efeitos visuais partilhados pelo site público (layout Clássico) e pelos ecrãs de entrada da gestão.
- *
- * 1. Gradiente animado: três manchas de cor desfocadas que se movem devagar.
- *    As cores derivam de --destaque (a cor do tema), por isso cada barbearia tem o seu fumo.
- *    Marcação: <div class="gradiente-animado" aria-hidden="true"><span></span><span></span><span></span></div>
- *
- * 2. Palavra a palavra: o texto com data-stagger é dividido em palavras por assets/js/efeitos.js;
- *    cada palavra passa de desfocada para nítida, com um atraso por palavra.
- *
- * Só se animam transform, opacity e filter. Com "reduzir movimento" fica tudo parado.
+ * Efeitos do site e dos ecrãs de entrada da gestão:
+ * - fumo dourado animado (.gradiente-animado);
+ * - texto que aparece palavra a palavra (data-stagger).
+ * Com "reduzir movimento" fica tudo parado.
  */
 
 .gradiente-animado {

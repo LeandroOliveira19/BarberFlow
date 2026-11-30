@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Lógica de reservas partilhável (API v1; o web pode passar a usá-la quando for retomado).
- * Extraída de publico/marcar.php e publico/verificar.php — mesmas regras e mensagens.
- * Sem I/O HTTP: os erros de negócio são lançados como ReservaErro.
- */
+// Regras das marcações usadas pela API. Os erros são lançados como ReservaErro.
 
 require_once __DIR__ . '/marcacoes.php';
 require_once __DIR__ . '/mailer_codigo.php';
@@ -50,10 +46,7 @@ function normalizarTelemovel(string $bruto): ?string {
     return preg_match('/^[239]\d{8}$/', $d) ? $d : null;
 }
 
-/**
- * Valida o pedido de marcação (mesmas regras e mensagens de publico/marcar.php).
- * @return array{servico:array, barbeiro:array, dia:DateTime, hora:string, inicio:DateTime, fim:DateTime, nome:string, telemovel:string, email:string, notas:string}
- */
+/** Valida o pedido de marcação. */
 function validarDadosMarcacao(PDO $pdo, int $bid, array $d): array {
     $invalido = fn(string $msg) => new ReservaErro(422, 'dados_invalidos', $msg);
     $sv = $d['servico_id'] ?? null; $bb = $d['barbeiro_id'] ?? null;
@@ -92,20 +85,14 @@ function validarDadosMarcacao(PDO $pdo, int $bid, array $d): array {
     return compact('servico', 'barbeiro', 'dia', 'hora', 'inicio', 'fim', 'nome', 'email', 'notas') + ['telemovel' => $tel, 'para_nome' => $paraNome];
 }
 
-/**
- * "Para quem é a marcação": espaços normalizados; vazio ou igual ao nome de quem marca → null (é para o próprio).
- */
+/** "Para quem é": null se for para o próprio cliente. */
 function normalizarParaNome(string $paraNome, string $nomeCliente): ?string {
     $p = trim((string)preg_replace('/\s+/u', ' ', $paraNome));
     if ($p === '' || mb_strtolower($p) === mb_strtolower(trim($nomeCliente))) return null;
     return $p;
 }
 
-/**
- * Cria a marcação (transação idêntica a publico/marcar.php) e envia o código por email depois do commit.
- * @param array{id:int, nome:string} $barbearia
- * @return array{marcacao_id:int, cliente_id:int, estado:string, codigo_expira_em:?string, codigo:?string, email_enviado:bool}
- */
+/** Cria a marcação e envia o código por email. */
 function criarMarcacao(PDO $pdo, array $barbearia, array $dados): array {
     $bid = (int)$barbearia['id'];
     $v   = validarDadosMarcacao($pdo, $bid, $dados);
@@ -134,12 +121,10 @@ function criarMarcacao(PDO $pdo, array $barbearia, array $dados): array {
         $st->execute([$bid, $v['nome'], $v['telemovel'], $v['email'] !== '' ? $v['email'] : null]);
         $clienteId = (int)$pdo->lastInsertId();
 
-        // As regras contam por PESSOA: o cliente (telemóvel) + para quem é a marcação ('' = o próprio).
-        // A collation da BD (utf8mb4_unicode_ci) já ignora maiúsculas e espaços finais: "Tiago" = "tiago ".
+        // As regras contam por pessoa: o cliente e para quem é a marcação
         $pessoa = $v['para_nome'] ?? '';
 
-        // Regra definida pelo grupo: no máximo uma marcação ativa por pessoa e por dia.
-        // Contam as confirmadas/concluídas e as pendentes cujo código ainda não expirou.
+        // No máximo uma marcação ativa por pessoa e por dia
         $diaIni = (clone $v['dia'])->setTime(0, 0);
         $diaFim = (clone $diaIni)->modify('+1 day');
         $st = $pdo->prepare(
@@ -294,10 +279,7 @@ function verificarCodigo(PDO $pdo, array $m, string $codigo): array {
     return carregarMarcacaoPorId($pdo, $id) ?? $m;
 }
 
-/**
- * Gera e envia um novo código (regras de publico/verificar.php: MAX_REENVIOS, repõe tentativas e prazo).
- * @return array{codigo_expira_em:string, codigo:string, email_enviado:bool}
- */
+/** Gera e envia um código novo (com limite de reenvios). */
 function reenviarCodigo(PDO $pdo, array $m): array {
     $m = normalizarEstadoMarcacao($pdo, $m);
     exigirPendente($m);
@@ -413,10 +395,7 @@ function remarcarMarcacaoCliente(PDO $pdo, array $m, array $d): void {
     }
 }
 
-/**
- * Ordem dos bloqueios igual à do criarMarcacao (primeiro os barbeiros, depois as marcações), para não haver
- * deadlock com quem está a criar: barbeiro antigo e novo por ordem de id → a marcação → horários livres.
- */
+/** Bloqueia pela mesma ordem do criarMarcacao, para dois pedidos não ficarem presos um ao outro. */
 function remarcarNaTransacao(PDO $pdo, array $m, int $bid, array $cfg, array $barbeiro, DateTime $dia, string $hora): void {
     $pdo->beginTransaction();
     try {

@@ -1,8 +1,6 @@
 /*
- * Palavra a palavra: divide o texto de cada elemento com data-stagger em <span class="palavra">
- * e junta a classe "visivel" quando o elemento entra no ecrã (uma só vez). O estilo está em assets/css/efeitos.css.
- * Os leitores de ecrã leem a frase inteira (aria-label no elemento, palavras com aria-hidden).
- * Só usa textContent e createElement: texto com aspas ou acentos nunca é interpretado como HTML.
+ * Texto palavra a palavra: parte o texto com data-stagger em palavras
+ * e mostra-as quando o elemento aparece no ecrã.
  */
 (function () {
     'use strict';

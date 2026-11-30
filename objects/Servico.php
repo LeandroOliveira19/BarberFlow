@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Classe da entidade Serviço (tabela servicos) — modelo CRUD em POO (atividade 06)
+// Classe da entidade Serviço (tabela servicos).
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 class Servico {

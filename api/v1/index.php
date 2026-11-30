@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * API JSON v1 do BarberFlow (app mobile).
- * Router único: index.php?r=<rota>  (sem URL rewrite — igual em XAMPP e IIS).
- */
+// API da app: cada pedido chega a index.php?r=<rota>.
 
 require __DIR__ . '/_lib.php';
 instalarProtecaoJson();

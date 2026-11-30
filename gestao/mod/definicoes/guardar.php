@@ -1,8 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: definicoes / guardar — (POST) O CSRF e o perfil já foram validados pelo gestao/index.php.
-// As regras de cada campo estão em config/formularios.php (validarDefinicoes).
-// A aparência do site (layout, fonte, cores) não se muda aqui: é configurada pelo administrador do BarberFlow.
+// Guarda as Definições (POST). As regras estão em config/formularios.php.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('definicoes', 'editar'));
@@ -17,8 +15,7 @@ $pastaRel   = "uploads/barbearias/$bid/";
 $definicoes = new Configuracao($pdo, $bid);   // objects/Configuracao.php
 $guardadas  = $definicoes->read();
 
-// Envio parcial: o que não vier no pedido mantém o valor atual.
-// Os dias são interruptores (um checkbox desligado não é enviado): só contam quando o formulário traz "dias_enviados".
+// O que não vier no pedido mantém o valor atual
 $atuais = $guardadas + $definicoes->dadosBarbearia() + [
     'intervalo_marcacoes' => '15', 'antecedencia_alteracao_horas' => '24', 'hora_abertura' => '09:00', 'hora_fecho' => '19:00',
 ];
@@ -30,7 +27,7 @@ if (!empty($pedido['dias_enviados']) && !isset($pedido['dias'])) $pedido['dias']
 $aparencia = ['tema_layout' => 'classico', 'tema_fonte' => 'Cinzel', 'tema_cor' => '#cda47c', 'tema_fundo' => '#0a0a0a'];
 $pedido = array_merge($pedido, $aparencia);
 
-// Contactos que não vêm no pedido não são validados nem regravados (um valor antigo inválido não bloqueia o resto)
+// Só se validam os contactos que vêm no pedido
 $naoGravar = array_keys($aparencia);
 foreach (['telemovel_contacto', 'email_contacto'] as $k) {
     if (!array_key_exists($k, $pedido)) { $atuais[$k] = ''; $naoGravar[] = $k; }

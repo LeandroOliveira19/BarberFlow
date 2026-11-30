@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: perfil / desativar_dois_fatores (POST). Pede a senha e um código atual (quem roubou a sessão não consegue desligar).
+// Desliga o 2FA (POST): pede a senha e um código atual.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('perfil', 'editar'));
 

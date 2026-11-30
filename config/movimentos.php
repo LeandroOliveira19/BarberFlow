@@ -1,17 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Helper de movimentos de stock (auditoria).
- * Regista quem mexeu em quê, quando e porquê.
- *
- * tipos: 'entrada' | 'transferencia' | 'consumo' | 'perda' | 'ajuste'
- *   - entrada:        entrada de stock geral (compra / reposição)
- *   - transferencia:  stock geral -> bancada de um barbeiro
- *   - consumo:        gasto ao realizar um serviço (futuro)
- *   - perda:          quebra/danificação
- *   - ajuste:         correção manual de stock
- */
+// Regista cada movimento de stock: entrada, transferência, consumo, perda ou ajuste.
 
 function registarMovimento(
     PDO $pdo,

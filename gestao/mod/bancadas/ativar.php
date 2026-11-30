@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: bancadas / ativar — (POST) reativa a bancada. O CSRF e o perfil já foram validados pelo gestao/index.php.
+// Reativa a bancada (POST).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('bancadas', 'listar'));

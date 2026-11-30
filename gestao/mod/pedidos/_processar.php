@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// pedidos: processamento original do formulário; cada ação define $acao e inclui este ficheiro (não é uma ação)
+// Trata os formulários dos pedidos (cada ação define $acao e inclui este ficheiro).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
     $id   = (int)($_POST['id'] ?? 0);

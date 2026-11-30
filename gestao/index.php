@@ -1,15 +1,9 @@
 <?php
 declare(strict_types=1);
 
-/**
- * BarberFlow — ponto de entrada ÚNICO da área de gestão (modelo da atividade 06 de PAW).
- *
- *   1. Verifica a sessão (sem sessão → login.php) e a obrigação de alterar a password.
- *   2. Obtém o módulo e a ação (?m=...&a=...) e valida-os contra a lista do perfil.
- *   3. Em pedidos POST, valida o token CSRF (segurança centralizada aqui).
- *   4. Inclui o ficheiro do módulo (mod/<módulo>/<ação>.php) com a saída em buffer,
- *      para que as ações de escrita possam redirecionar (POST → Redirect → GET).
- *   5. Desenha a estrutura da página: cabeçalho, menu, mensagens, conteúdo do módulo, rodapé.
+/*
+ * Entrada da gestão: confirma a sessão, escolhe o módulo (?m=&a=),
+ * valida o CSRF nos POST e desenha a página.
  */
 
 require __DIR__ . '/../config/db.php';
@@ -70,8 +64,7 @@ if (!validarModulo($modulo, $acao, $MODULOS[$perfil]) || !is_file(__DIR__ . "/mo
     $acao   = 'ver';
 }
 
-// Enquanto tiver de alterar a password, só o perfil está disponível (o logout é um ficheiro à parte).
-// Corre depois da validação acima, para que uma ação inválida (?m=perfil&a=xyz) não abra o dashboard.
+// Enquanto tiver de mudar a senha, só pode usar o Perfil
 if (($_SESSION['precisa_alterar_password'] ?? 0) == 1 && $modulo !== 'perfil') {
     redirecionar(urlModulo('perfil', 'editar', ['force' => 1]));
 }
@@ -100,7 +93,7 @@ require __DIR__ . '/layout/menu.php';   // define $tituloPagina e $barbeariaMenu
         <?php endif; ?>
     </header>
 <?php if ($mensagens): ?>
-    <!-- Avisos tipo iOS: descem do topo e desaparecem aos 4 s (com "reduzir movimento" ficam até se fecharem) -->
+    <!-- Avisos que descem do topo e desaparecem sozinhos -->
     <div class="toasts" role="status" aria-live="polite">
         <?php foreach ($mensagens as $f): ?>
             <div class="toast toast-<?= e($f['tipo']) ?>">

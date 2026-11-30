@@ -8,6 +8,9 @@ if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BarberFlow — Gestão</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/icone.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/icone-32.png">
+    <link rel="apple-touch-icon" href="../assets/img/icone-180.png">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         /* CSS GLOBAL DO PAINEL — visual "tipo Apple" em dourado e preto */

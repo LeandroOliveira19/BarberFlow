@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * 2.º fator de autenticação com app autenticadora (Google/Microsoft Authenticator…), sem bibliotecas.
- * TOTP (RFC 6238) = HOTP (RFC 4226) com contador = floor(tempo / 30 s), HMAC-SHA1 e truncagem dinâmica.
- * O segredo partilhado viaja em base32 (RFC 4648), que é o formato que as apps leem do QR code.
- */
+// Códigos de 6 dígitos para a app autenticadora (2FA), sem bibliotecas.
 
 const BASE32_ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 

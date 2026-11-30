@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: perfil / editar (incluído por gestao/index.php)
-// Os meus dados; perfil público (só barbeiros, aparece na Equipa do site); segurança (password e 2FA).
+// Perfil: os meus dados, o perfil público (barbeiros) e a segurança.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 $uid = (int)$_SESSION['utilizador_id'];

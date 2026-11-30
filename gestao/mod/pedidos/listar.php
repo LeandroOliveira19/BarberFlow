@@ -15,17 +15,13 @@ $GRUPOS = [
     'rejeitado' => ['titulo' => 'Rejeitados',                'fechado' => true],
 ];
 
-// =========================================================
-// FILTRO POR ESTADO
-// =========================================================
+// Filtro por estado
 $filtro_estado = $_GET['estado'] ?? '';
 if (!array_key_exists($filtro_estado, $ESTADOS)) {
     $filtro_estado = '';
 }
 
-// =========================================================
-// LISTAGEM DE PEDIDOS
-// =========================================================
+// Lista de pedidos
 $sql = "SELECT pr.id, pr.quantidade, pr.estado, pr.criado_em,
                m.nome AS material_nome, m.unidade,
                b.nome AS bancada_nome, u.nome AS barbeiro_nome

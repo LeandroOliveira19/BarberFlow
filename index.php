@@ -1,16 +1,9 @@
 <?php
 declare(strict_types=1);
 
-/**
- * BarberFlow — ponto de entrada ÚNICO da parte pública (modelo da atividade 06 de PAW).
- *
- *   1. Sessão (CSRF e contexto da verificação) e barbearia pelo slug (?slug=..., por omissão rlbarber).
- *   2. Obtém o módulo e a ação (?m=...&a=...) e valida-os contra a lista branca.
- *   3. Em pedidos POST, valida o token CSRF.
- *   4. Inclui o ficheiro do módulo (mod/<módulo>/<ação>.php) com a saída em buffer.
- *   5. Desenha a estrutura da página com o <head> do módulo ($CABECALHO) e o conteúdo.
- *
- * A área de gestão tem o seu próprio ponto de entrada (gestao/index.php) e a app usa a API (api/v1/).
+/*
+ * Entrada do site público: escolhe a barbearia e o módulo (?m=&a=),
+ * valida o CSRF nos POST e desenha a página.
  */
 
 require __DIR__ . '/config/db.php';
@@ -54,8 +47,7 @@ if (!validarModulo($modulo, $acao, $MODULOS) || !is_file(__DIR__ . "/mod/$modulo
 }
 
 /* ---------- 3. CSRF em todos os pedidos POST ---------- */
-// Os formulários do cliente (marcar, verificar) não perdem o que foi escrito: em vez de
-// redirecionar, o módulo recebe $csrfValido = false, não grava nada e mostra "A sessão expirou".
+// Se o CSRF falhar, o formulário não grava nada mas mantém o que o cliente escreveu
 $csrfValido = $_SERVER['REQUEST_METHOD'] !== 'POST' || csrfValido();
 if (!$csrfValido && !in_array($modulo, ['marcar', 'verificar'], true)) {
     redirecionar(urlModulo($modulo, $MODULOS[$modulo][0], ['slug' => $barbearia['slug']]));

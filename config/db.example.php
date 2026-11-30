@@ -1,12 +1,5 @@
 <?php
-/**
- * Ligação à base de dados (exemplo).
- *
- * INSTALAÇÃO: copia este ficheiro para "db.php" (na mesma pasta). Não precisas de o editar:
- * os dados da ligação vêm de "credenciais.php" (ver credenciais.example.php).
- *  - Servidor da UA: usa o anfitrião mysql-sa.mgmt.ua.pt com 'user'/'pass'.
- *  - Local (XAMPP): define 'db_host', 'db_user' e 'db_pass' no credenciais.php.
- */
+// Exemplo: copia para "db.php". Os dados da ligação vêm do credenciais.php.
 
 declare(strict_types=1);
 

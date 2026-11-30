@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
-/**
- * Ativação da conta de um barbeiro convidado (página pública, como o login.php).
- * O link (gestao/ativar.php?t=<token>) chega por email e vale 48 h e uma só vez;
- * na BD está só o sha256 do token (config/contas.php).
- */
+// Ativar a conta de um barbeiro convidado (o link do email vale 48 h e uma só vez).
 require __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/modular.php';
 require_once __DIR__ . '/../config/contas.php';
@@ -40,6 +36,9 @@ if ($u && $_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ativar conta — BarberFlow</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/icone.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/icone-32.png">
+    <link rel="apple-touch-icon" href="../assets/img/icone-180.png">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/efeitos.css">
     <link rel="stylesheet" href="../assets/css/entrada-gestao.css">

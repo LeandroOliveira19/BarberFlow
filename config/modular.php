@@ -1,23 +1,15 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Funções do modelo de aplicação modular (atividade 06 de PAW).
- * Usadas por gestao/index.php e pelo index.php público, e pelos ficheiros de módulo.
- */
+// Funções dos módulos (?m=&a=), usadas pelo site e pela gestão.
 
-// Este ficheiro só pode ser incluído, nunca aberto diretamente (slide 19)
+// Este ficheiro só pode ser incluído, nunca aberto diretamente
 if (count(get_included_files()) === 1) {
     header('Location: ../index.php');
     exit;
 }
 
-/*
- * Ficheiros de módulo, layout e classes começam pela verificação do slide 19, escrita no próprio ficheiro
- * (quando são abertos diretamente, este ficheiro ainda não foi carregado):
- *
- *   if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
- */
+// Os módulos começam por uma linha que impede abri-los diretamente pelo browser.
 
 /** Lê um parâmetro de navegação (m, a) do URL. Só aceita [a-z_]; qualquer outra coisa → $omissao. */
 function lerParametro(string $nome, string $omissao): string {
@@ -68,7 +60,7 @@ function redirecionar(string $url): never {
     exit;
 }
 
-/** Texto para LIKE ... ESCAPE '\\': o que o utilizador escreve é procurado como texto (% e _ não são curingas). */
+/** Prepara o texto para uma pesquisa LIKE (% e _ são procurados como texto). */
 function likeSeguro(string $texto): string {
     return '%' . addcslashes($texto, '\\%_') . '%';
 }

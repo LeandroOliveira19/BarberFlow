@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Helpers HTTP/JSON da API v1 do BarberFlow.
- * Todas as respostas passam por responder()/erro(); qualquer saída que não seja JSON
- * (warnings, die() de outros ficheiros, erros fatais) é descartada pelo handler de shutdown.
- */
+// Funções de apoio da API: todas as respostas saem em JSON por responder() ou erro().
 
 $GLOBALS['API_RESPONDIDO'] = false;
 
@@ -72,7 +68,7 @@ function resolverBarbearia(PDO $pdo, string $slug): array {
     return $b;
 }
 
-/** O segredo tem de ser exatamente 64 hex (bin2hex(random_bytes(32))); o placeholder do example nunca passa. */
+/** O segredo tem de ter 64 caracteres hexadecimais. */
 function segredoValido(string $s): bool {
     return strlen($s) === 64 && ctype_xdigit($s);
 }
@@ -83,10 +79,7 @@ function segredoApi(): string {
     return $s;
 }
 
-/**
- * Token de acesso a uma marcação confirmada: JWT HS256 {sub: marcação, cli: cliente, iat} (config/jwt.php),
- * assinado com o api_segredo. Não se guarda nada na BD: a assinatura prova que foi o servidor a emiti-lo.
- */
+/** Token de uma marcação confirmada (JWT assinado pelo servidor; não fica guardado na BD). */
 function tokenMarcacao(int $marcacaoId, int $clienteId): string {
     require_once __DIR__ . '/../../config/jwt.php';
     return jwtCriar(['sub' => $marcacaoId, 'cli' => $clienteId, 'iat' => time()], segredoApi());

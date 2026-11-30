@@ -1,11 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * JSON Web Token (RFC 7519) com HS256, feito sem bibliotecas.
- * Formato: base64url(cabeçalho) . base64url(payload) . base64url(HMAC-SHA256(cabeçalho.payload, segredo))
- * Só se aceita HS256: tokens com "alg":"none" ou outro algoritmo são recusados (ataque de troca de algoritmo).
- */
+// Tokens JWT (HS256) sem bibliotecas. Qualquer outro algoritmo é recusado.
 
 function jwtB64Codificar(string $dados): string {
     return rtrim(strtr(base64_encode($dados), '+/', '-_'), '=');
@@ -37,8 +33,7 @@ function jwtValidar(string $jwt, string $segredo): ?array {
     $cabecalho = json_decode($cab, true);
     if (!is_array($cabecalho) || ($cabecalho['alg'] ?? null) !== 'HS256') return null;
 
-    // Compara o TEXTO da assinatura (forma canónica): o último carácter base64url só usa 2 dos seus 6 bits,
-    // por isso comparar os bytes descodificados aceitaria 4 variantes da mesma assinatura.
+    // Compara o texto da assinatura (comparar bytes aceitaria variantes da mesma assinatura)
     $esperada = jwtB64Codificar(hash_hmac('sha256', $cab64 . '.' . $pay64, $segredo, true));
     if (!hash_equals($esperada, $ass64)) return null;
 

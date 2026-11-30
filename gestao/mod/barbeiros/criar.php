@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: barbeiros / criar (POST) — convida um barbeiro: a conta fica "por ativar" até ele escolher a senha
-// pelo link recebido por email (gestao/ativar.php). O CSRF e o perfil já foram validados pelo gestao/index.php.
+// Convida um barbeiro (POST): a conta fica por ativar até ele escolher a senha.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('barbeiros', 'listar'));
 

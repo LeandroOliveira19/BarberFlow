@@ -27,7 +27,7 @@ $bancadas            = $bancada->read();
 $barbeiros_livres    = $bancada->barbeirosLivres((int)($editar['id'] ?? 0));
 $materiaisPorBancada = $bancada->materiaisPorBancada();
 
-// Em falta: quantidade no mínimo ou abaixo. Conta por bancada para pôr primeiro as que precisam de reposição.
+// Produtos em falta por bancada (as que precisam de reposição aparecem primeiro)
 $emFaltaItem = fn(array $i): bool => (float)$i['quantidade'] <= (float)$i['quantidade_minima'];
 $faltasPorBancada = [];
 foreach ($materiaisPorBancada as $idBancada => $grupos) {

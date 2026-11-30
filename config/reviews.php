@@ -1,12 +1,9 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Reviews do Google Maps (via Apify), com cache na base de dados (tabela configuracoes, chaves cache_reviews*).
- * A cache é na BD e não em ficheiro porque o servidor da UA não deixa o PHP escrever ficheiros.
- * - cache válida 24 h;
- * - se o Apify falhar, mostra as reviews antigas e só volta a tentar 30 min depois
- *   (cada pedido demora 10–60 s e gasta créditos: não pode repetir-se a cada visita).
+/*
+ * Reviews do Google (pelo Apify), guardadas na BD durante 24 h.
+ * Se o Apify falhar, mostra as antigas e só volta a tentar 30 min depois.
  */
 
 require_once __DIR__ . '/certificados.php';
@@ -23,10 +20,7 @@ function reviewsDecidir(bool $temCache, int $guardadoEm, int $tentativaEm, int $
     return 'pedir';
 }
 
-/**
- * Reviews da barbearia [$bid]: da cache ou, se for altura, do Apify.
- * [$pedir] e [$agora] só se passam nos testes (pedido falso e relógio fixo).
- */
+/** Reviews da barbearia, da cache ou do Apify ($pedir e $agora só se usam nos testes). */
 function obterReviewsApify(PDO $pdo, string $placeId, string $apifyToken, int $bid, ?callable $pedir = null, ?int $agora = null): array {
     $agora ??= time();
     $cfg = new Configuracao($pdo, $bid);
@@ -41,7 +35,7 @@ function obterReviewsApify(PDO $pdo, string $placeId, string $apifyToken, int $b
         return $cache;
     }
 
-    // Marca a tentativa antes de pedir: as visitas seguintes não repetem o pedido enquanto este corre ou se falhar
+    // Guarda a hora da tentativa para as visitas seguintes não repetirem o pedido
     $cfg->save(['cache_reviews_tentativa' => (string)$agora, 'cache_reviews_place' => $placeId]);
     $novas = ($pedir ?? 'pedirReviewsApify')($placeId, $apifyToken);
     if (!is_array($novas) || $novas === []) return $cache;

@@ -4,8 +4,7 @@ declare(strict_types=1);
 if (count(get_included_files()) === 1) { header('Location: ../../../index.php'); exit; }
 
 /**
- * Layout MINIMALISTA — BarberFlow
- * 
+ * Tema Minimalista do site
  * @var array $barbearia
  * @var array $config
  * @var array $servicos
@@ -81,7 +80,6 @@ $ldJson = [
     <meta property="og:title" content="<?= e($nome) ?>">
     <meta property="og:description" content="<?= e($slogan) ?>">
     <meta property="og:image" content="<?= e($heroImg) ?>">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✂️</text></svg>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">

@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
-/**
- * "Esqueci-me da senha" (página pública, como o login.php).
- *  Passo 1: email → se a conta existir, envia um código. A resposta é SEMPRE a mesma (não revela que emails existem).
- *  Passo 2: email + código + senha nova.
- */
+// Recuperar a senha: 1) pedir o código por email; 2) escrever o código e a senha nova.
 require __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/modular.php';
 require_once __DIR__ . '/../config/contas.php';
@@ -82,6 +78,9 @@ $codigoEcra  = (string)($_SESSION['recuperar_codigo_ecra'] ?? '');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recuperar senha — BarberFlow</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/img/icone.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/icone-32.png">
+    <link rel="apple-touch-icon" href="../assets/img/icone-180.png">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/efeitos.css">
     <link rel="stylesheet" href="../assets/css/entrada-gestao.css">
