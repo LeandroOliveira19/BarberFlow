@@ -90,7 +90,7 @@ function h_reviews(PDO $pdo, array $p): never {
     $token   = (string)(credenciais()['apify_token'] ?? '');
     if ($placeId === '' || $token === '') responder([]);
     try {
-        $itens = obterReviewsApify($placeId, $token, $b['id']);
+        $itens = obterReviewsApify($pdo, $placeId, $token, $b['id']);
     } catch (Throwable $e) {
         error_log('[api/v1] reviews: ' . $e->getMessage());
         $itens = [];

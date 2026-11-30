@@ -41,7 +41,7 @@ $apifyToken = $credenciais['apify_token'] ?? '';
 $googlePlaceId = getConfig($config, 'google_place_id', '');
 
 if (!empty($apifyToken) && !empty($googlePlaceId)) {
-    $googleReviews = obterReviewsApify($googlePlaceId, $apifyToken, $id_barbearia);
+    $googleReviews = obterReviewsApify($pdo, $googlePlaceId, $apifyToken, $id_barbearia);
 }
 
 // Tema escolhido nas Definições (lista fechada: só ficheiros que existem em temas/)
