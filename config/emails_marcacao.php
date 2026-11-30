@@ -45,8 +45,8 @@ function linkCancelar(string $slug, int $id, int $clienteId): string {
 /** Dados de uma marcação para o email (null se não existir). */
 function dadosEmailMarcacao(PDO $pdo, int $id): ?array {
     $st = $pdo->prepare(
-        "SELECT m.id, m.cliente_id, m.barbearia_id, m.inicio, m.estado, c.email, s.nome AS servico, u.nome AS barbeiro,
-                b.nome AS barbearia, b.slug, b.morada
+        "SELECT m.id, m.cliente_id, m.barbearia_id, m.inicio, m.estado, m.para_nome, c.email, c.nome AS cliente, c.telemovel,
+                s.nome AS servico, u.nome AS barbeiro, u.email AS barbeiro_email, b.nome AS barbearia, b.slug, b.morada
          FROM marcacoes m
          JOIN clientes c     ON c.id = m.cliente_id  AND c.barbearia_id = m.barbearia_id
          JOIN servicos s     ON s.id = m.servico_id  AND s.barbearia_id = m.barbearia_id
@@ -105,6 +105,40 @@ function enviarConfirmacaoMarcacao(PDO $pdo, int $id): bool {
         return enviarEmailMarcacao($d, "Marcação confirmada — {$d['barbearia']}", 'Marcação confirmada', 'Esperamos por ti. Aqui tens os dados da marcação.');
     } catch (Throwable $e) {
         error_log('[BarberFlow] email de confirmação: ' . $e->getMessage());
+        return false;
+    }
+}
+
+/** Email para o barbeiro quando o cliente cancela: para, assunto e html (tudo escapado). */
+function emailAvisoCancelamento(array $d): array {
+    $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+    $inicio = new DateTime((string)$d['inicio']);
+    $quando = $inicio->format('d/m') . ' às ' . $inicio->format('H:i');
+    $linhas = ['Cliente' => $d['cliente'], 'Serviço' => $d['servico'], 'Quando' => $inicio->format('d/m/Y') . ' às ' . $inicio->format('H:i')];
+    if (trim((string)($d['para_nome'] ?? '')) !== '') $linhas = ['Para' => $d['para_nome']] + $linhas;
+    if (trim((string)($d['telemovel'] ?? '')) !== '') $linhas['Telemóvel'] = $d['telemovel'];
+    $tabela = '';
+    foreach ($linhas as $k => $v) {
+        $tabela .= "<tr><td style='color:#888;padding:4px 12px 4px 0'>{$h($k)}:</td><td style='padding:4px 0'><strong>{$h($v)}</strong></td></tr>";
+    }
+    $html = "<div style='font-family:Arial,sans-serif;max-width:500px;margin:0 auto;padding:20px;border:1px solid #eee;border-radius:10px'>
+        <h2 style='color:#cda47c;margin:0 0 4px'>{$h($d['barbearia'])}</h2>
+        <h3 style='margin:0 0 12px;color:#222'>Marcação cancelada pelo cliente</h3>
+        <p style='color:#333'>Olá {$h($d['barbeiro'])}, esta marcação foi cancelada e o horário ficou livre.</p>
+        <table style='margin:12px 0'>$tabela</table>
+    </div>";
+    return ['para' => (string)($d['barbeiro_email'] ?? ''), 'assunto' => "Marcação cancelada: $quando — {$d['cliente']}", 'html' => $html];
+}
+
+/** Avisa o barbeiro por email que o cliente cancelou (o resultado não interrompe o cancelamento). */
+function avisarBarbeiroCancelamento(PDO $pdo, int $id): bool {
+    try {
+        $d = dadosEmailMarcacao($pdo, $id);
+        if (!$d) return false;
+        $e = emailAvisoCancelamento($d);
+        return enviarEmailBrevo($e['para'], $e['assunto'], $e['html'], $d['barbearia'] . ' (BarberFlow)');
+    } catch (Throwable $ex) {
+        error_log('[BarberFlow] aviso de cancelamento: ' . $ex->getMessage());
         return false;
     }
 }

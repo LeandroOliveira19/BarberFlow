@@ -36,6 +36,7 @@ if ($m && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['acao'] ?? '') === 'c
     } else {
         try {
             cancelarMarcacaoCliente($pdo, $m, 'pelo email');
+            avisarBarbeiroCancelamento($pdo, (int)$m['id']);
             $cancelada = true;
             $m['estado'] = 'cancelada';
         } catch (ReservaErro $e) {

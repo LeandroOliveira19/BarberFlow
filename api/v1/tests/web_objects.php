@@ -112,6 +112,15 @@ try {
     ok(str_contains($html, '03/12/2026') && str_contains($html, '15:00') && str_contains($html, 'm=cancelar&amp;id=1&amp;t=abc'), 'Email: data, hora e link para cancelar');
     ok(!str_contains(htmlEmailMarcacao(['barbearia' => 'B', 'servico' => 'S', 'barbeiro' => 'X', 'inicio' => '2026-12-03 15:00:00', 'morada' => '', 'telefone' => ''], 'T', 'I', ''), 'Cancelar'), 'Email: sem link não mostra "Cancelar"');
 
+    // Aviso ao barbeiro quando o cliente cancela
+    $aviso = emailAvisoCancelamento(['barbearia' => 'RL', 'servico' => 'Corte', 'barbeiro' => 'Leo', 'barbeiro_email' => 'leo@rl.pt',
+        'inicio' => '2026-12-03 12:15:00', 'cliente' => 'Ana "Zé" <Íris>', 'telemovel' => '912345678', 'para_nome' => 'Tiago']);
+    ok($aviso['para'] === 'leo@rl.pt' && str_contains($aviso['assunto'], '03/12') && str_contains($aviso['assunto'], '12:15'), 'Aviso: vai para o barbeiro, com o dia e a hora no assunto');
+    ok(str_contains($aviso['html'], 'Ana &quot;Zé&quot; &lt;Íris&gt;') && str_contains($aviso['html'], '912345678') && str_contains($aviso['html'], 'Tiago') && str_contains($aviso['html'], 'livre'),
+        'Aviso: cliente escapado, telemóvel, para quem era e "horário livre"');
+    $semPara = emailAvisoCancelamento(['barbearia' => 'RL', 'servico' => 'Corte', 'barbeiro' => 'Leo', 'barbeiro_email' => '', 'inicio' => '2026-12-03 12:15:00', 'cliente' => 'Ana', 'telemovel' => '', 'para_nome' => null]);
+    ok($semPara['para'] === '' && !str_contains($semPara['html'], 'Para:'), 'Aviso: sem "para quem" não mostra essa linha');
+
     $id1 = (int)$pdo->query("SELECT id FROM utilizadores WHERE barbearia_id = 1 AND ativo = 1 ORDER BY id LIMIT 1")->fetchColumn();
     $sv1 = (int)$pdo->query("SELECT id FROM servicos WHERE barbearia_id = 1 ORDER BY id LIMIT 1")->fetchColumn();
     $id2u = (int)($pdo->query("SELECT id FROM utilizadores WHERE barbearia_id = 2 ORDER BY id LIMIT 1")->fetchColumn() ?: $id1);
@@ -152,6 +161,10 @@ try {
         ok(enviarLembretes($pdo, 1, '2030-06-10 12:20:00', $falha) === 0, 'Lembrete: email falhou → 0 enviados');
         $st->execute([$amanha]);
         ok($st->fetchColumn() === null, 'Lembrete: se o email falhar, tenta outra vez mais tarde');
+
+        $d = dadosEmailMarcacao($pdo, $amanha);
+        $emailBarb = (string)$pdo->query("SELECT email FROM utilizadores WHERE id = $id1")->fetchColumn();
+        ok($d !== null && $d['barbeiro_email'] === $emailBarb && $d['cliente'] === 'Cliente Lembrete' && $d['telemovel'] === '919990077', 'Aviso: os dados da marcação trazem o email do barbeiro e o cliente');
     } finally {
         $pdo->exec("DELETE FROM marcacoes WHERE cliente_id IN ($cliL, $cliL2)");
         $pdo->exec("DELETE FROM clientes WHERE id IN ($cliL, $cliL2)");

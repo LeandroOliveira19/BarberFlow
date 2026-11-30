@@ -235,6 +235,8 @@ function marcacaoComToken(PDO $pdo, string $id, array $corpo): array {
 function h_cancelar(PDO $pdo, array $p): never {
     $m = marcacaoComToken($pdo, $p[0], corpoJson());
     cancelarMarcacaoCliente($pdo, $m);
+    require_once __DIR__ . '/../../config/emails_marcacao.php';
+    avisarBarbeiroCancelamento($pdo, (int)$m['id']);
     responder(itemMarcacao(carregarMarcacaoPorId($pdo, (int)$m['id'])));
 }
 

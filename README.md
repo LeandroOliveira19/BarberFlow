@@ -98,7 +98,7 @@ Os pedidos HTTPS para fora (Apify e Brevo) usam a lista de certificados do proje
 1. **BD (phpMyAdmin da UA):** correr os ficheiros novos de `sql/`.
 2. **Ficheiros:** copiar as pastas do projeto para `projeto/` no servidor, **exceto** `config/db.php`, `config/credenciais.php`, `api/v1/tests/` e `docs/`.
 3. **No servidor:** o `credenciais.php` tem de ter `'api_codigo_se_email_falhar' => true`.
-4. **Brevo (emails):** os IPs de saída da UA (`193.136.80.10` e `193.136.80.11`) têm de estar em *Security → Authorised IPs* na conta da Brevo; sem isso a Brevo responde 401 "unrecognised IP address" e o site mostra "Não foi possível enviar o email".
+4. **Brevo (emails):** os IPs de saída da UA (vários, da gama `193.136.80.x`; autorizados de `.10` a `.50`) têm de estar em *Security → Authorised IPs* na conta da Brevo; sem isso a Brevo responde 401 "unrecognised IP address" e o site mostra "Não foi possível enviar o email".
 5. **Reviews do Google:** ficam guardadas 24 h na própria BD (tabela `configuracoes`, chaves `cache_reviews*`), porque o servidor da UA não deixa o PHP escrever ficheiros. Se o Apify falhar, o site mostra as últimas e só volta a tentar 30 min depois.
 
 ## Testes automáticos
@@ -137,6 +137,7 @@ pedido ──► index.php ──► 1. sessão / barbearia válida?   (não →
 
 - **Confirmação:** depois de confirmar o código (site ou app), o cliente recebe o resumo e um link para **cancelar** (`?m=cancelar&a=formulario`).
 - **Lembrete no dia anterior:** sem cron na UA, os lembretes são verificados quando alguém usa o site, a app ou a gestão (no máximo de 10 em 10 min por barbearia). Vão para marcações confirmadas nas próximas 24 h; cada uma só recebe um (`marcacoes.lembrete_email_em`).
+- **Aviso ao barbeiro:** quando o cliente cancela (link do email ou app), o barbeiro da marcação recebe um email com o cliente, o dia e a hora.
 
 ## Segurança (resumo)
 
