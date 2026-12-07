@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: site / ver — página da barbearia ($barbearia vem do index.php público)
+// #SITE: página pública da barbearia ($barbearia vem do index.php).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/../../config/reviews.php'; // obterReviewsApify

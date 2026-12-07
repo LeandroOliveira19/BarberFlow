@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Certificados para os pedidos HTTPS (o PHP da UA não traz nenhuns). A verificação continua ligada.
+// #HTTPS: lista de certificados para o cURL (o PHP da UA não traz nenhuma); a verificação continua ligada.
 
 const CAMINHO_CERTIFICADOS = __DIR__ . '/cacert.pem';
 

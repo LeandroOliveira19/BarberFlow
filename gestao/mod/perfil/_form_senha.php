@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Mudar a senha: pedir o código por email e depois escrever o código e a senha nova.
+// #SENHA: mudar a senha (pedir o código por email; depois o código e a senha nova).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 ?>
 <p style="color: var(--muted); margin-bottom: 1rem; font-size: 0.9rem;">

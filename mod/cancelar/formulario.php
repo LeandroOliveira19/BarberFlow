@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Cancelar uma marcação pelo link do email (GET mostra a marcação; POST cancela).
+// #CANCELAR: cancelar pelo link do email (GET mostra a marcação; POST cancela).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/../../config/reservas.php';

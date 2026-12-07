@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Ícone de cada serviço no site, pelo nome (as mesmas regras e desenhos da app).
+// #SITE #SERVICOS: ícone de cada serviço no site, pelo nome (as mesmas regras da app).
 
 /** 'corte', 'barba', 'corte_barba', 'tratamento' ou 'outro'. */
 function tipoServico(string $nome): string {

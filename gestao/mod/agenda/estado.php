@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: agenda / estado (POST) — muda o estado de uma marcação. O CSRF já foi validado pelo index.php.
+// #AGENDA: muda o estado de uma marcação (POST).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/_comum.php';

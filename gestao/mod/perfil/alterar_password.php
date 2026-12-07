@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Muda a senha (POST), com o código enviado por email.
+// #SENHA: muda a senha com o código enviado por email (POST).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('perfil', 'editar'));
 

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Quando é que um código pode aparecer no ecrã em vez de ir só por email (opções no credenciais.php).
+// #CODIGO: quando um código pode aparecer no ecrã em vez de ir só por email (opções no credenciais.php).
 function deveDevolverCodigo(array $cred, bool $emailEnviado): bool {
     if (($cred['api_dev_devolver_codigo'] ?? false) === true) return true;
     return !$emailEnviado && ($cred['api_codigo_se_email_falhar'] ?? false) === true;

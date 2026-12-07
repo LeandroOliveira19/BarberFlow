@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/certificados.php';
 
-// Envia o email com as credenciais (pela Brevo).
+// #EMAIL: envia o email com as credenciais (Brevo).
 function enviarCredenciaisEmail(string $destinatario, string $nome, string $password): bool {
     if (!filter_var($destinatario, FILTER_VALIDATE_EMAIL)) return false;
 

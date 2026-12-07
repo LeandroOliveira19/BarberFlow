@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: bancadas / listar — incluído por gestao/index.php
+// #BANCADAS: lista das bancadas.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 $msg = '';

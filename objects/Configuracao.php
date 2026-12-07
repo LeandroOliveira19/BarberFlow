@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Definições da barbearia (tabelas configuracoes e barbearias).
+// #DEFINICOES #BD: definições da barbearia (tabelas configuracoes e barbearias).
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 class Configuracao {

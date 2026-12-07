@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Contas da gestão: tentativas de login, sessão, códigos de segurança e convites.
+// #LOGIN #SESSAO #CONVITE: contas da gestão (tentativas de login, sessão, códigos de segurança e convites).
 
 const LOGIN_MAX_POR_EMAIL = 5;    // falhas por email em LOGIN_JANELA_MIN minutos
 const LOGIN_MAX_POR_IP    = 20;   // falhas por IP na mesma janela

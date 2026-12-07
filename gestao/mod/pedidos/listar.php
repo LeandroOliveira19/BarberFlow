@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: pedidos / listar — incluído por gestao/index.php
+// #PEDIDOS: lista dos pedidos de reposição.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/_comum.php';

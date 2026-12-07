@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: perfil / ativar_dois_fatores (POST). O CSRF e a sessão já foram validados pelo gestao/index.php.
+// #2FA: liga o 2FA depois de confirmar um código da app autenticadora (POST).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('perfil', 'editar'));
 

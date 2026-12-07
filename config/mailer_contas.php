@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/certificados.php';
 
-// Emails das contas da gestão (códigos e convites). Devolvem false se o email não sair.
+// #EMAIL #CONVITE #SENHA: emails das contas da gestão (códigos e convites); devolvem false se o email não sair.
 
 function enviarEmailBrevo(string $para, string $assunto, string $html, string $remetente = 'BarberFlow', string $responderPara = ''): bool {
     if (!filter_var($para, FILTER_VALIDATE_EMAIL)) return false;

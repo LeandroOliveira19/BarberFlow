@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Desliga o 2FA (POST): pede a senha e um código atual.
+// #2FA: desliga o 2FA (POST); pede a senha e um código atual.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('perfil', 'editar'));
 

@@ -1,12 +1,8 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Testes da API v1 (CLI).
- * Uso: php api/v1/tests/run.php [base_url] [--so-leitura]
- *   base_url por omissão: http://127.0.0.1:8080/projeto/projeto/api/v1/index.php
- *   --so-leitura: só testes GET (para correr contra a UA sem criar dados)
- */
+// #TESTES #API: testes da API v1.
+// Uso: php api/v1/tests/run.php [base_url] [--so-leitura]  (--so-leitura: só GET, para correr contra a UA sem criar dados)
 
 $args = array_slice($argv, 1);
 $SO_LEITURA = in_array('--so-leitura', $args, true);
@@ -197,7 +193,7 @@ function teste_criar_marcacao(): void {
     verifica(preg_match('/^[0-9a-f]{64}$/', (string)($r['json']['token_pendente'] ?? '')) === 1, 'token_pendente devolvido', $r);
     guardarPendente($r);
 
-    // Review Focus 1: o mesmo slot não pode ser reservado duas vezes
+    // o mesmo slot não pode ser reservado duas vezes
     $r = novaMarcacao($horas[0], $GLOBALS['tel_outro']);
     verifica($r['status'] === 409 && ($r['json']['erro']['codigo'] ?? '') === 'slot_ocupado', 'mesmo slot 409 slot_ocupado', $r);
     $d = pedido('GET', 'barbearias/rlbarber/disponibilidade', null, [
@@ -215,7 +211,7 @@ function teste_criar_marcacao(): void {
     $r = pedido('POST', 'barbearias/rlbarber/marcacoes', ['servico_id' => 'x']);
     verifica($r['status'] === 400 || $r['status'] === 422, 'corpo incompleto 400/422', $r);
 
-    // Regra nova: um cliente só tem uma marcação ativa por dia (Review Focus 2: noutro formato do mesmo telemóvel)
+    // Regra nova: um cliente só tem uma marcação ativa por dia (noutro formato do mesmo telemóvel)
     $tel00 = '00351' . $GLOBALS['tel_digitos'];
     $r = novaMarcacao($horas[1], $tel00);
     verifica($r['status'] === 409 && ($r['json']['erro']['codigo'] ?? '') === 'marcacao_no_dia', '2.ª marcação do mesmo cliente no mesmo dia 409', $r);
@@ -296,7 +292,7 @@ function teste_verificar(): void {
     verifica(preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/', (string)($r['json']['token'] ?? '')) === 1, 'token devolvido é um JWT', $r);
     $GLOBALS['token'] = (string)($r['json']['token'] ?? '');
 
-    // Review Focus 5: nunca confirmar duas vezes
+    // nunca confirmar duas vezes
     $r = acao($m['id'], 'verificar', ['codigo' => $novo]);
     verifica($r['status'] === 409 && ($r['json']['erro']['codigo'] ?? '') === 'ja_confirmada', 'verificar de novo 409 ja_confirmada', $r);
     $r = pedido('POST', 'marcacoes/999999/verificar', ['codigo' => '123456']);
@@ -342,7 +338,7 @@ function teste_listar(): void {
     $r = pedido('GET', 'marcacoes', null, ['tokens' => "$id:$antigo"]);
     verifica(count((array)$r['json']) === 1, 'token antigo (HMAC) continua a listar', $r);
 
-    // Review Focus 4: token adulterado ou usado com outro id não revela nada
+    // token adulterado ou usado com outro id não revela nada
     $adulterado = substr($tok, 0, -1) . ($tok[-1] === 'a' ? 'b' : 'a');
     $r = pedido('GET', 'marcacoes', null, ['tokens' => "$id:$adulterado"]);
     verifica($r['status'] === 200 && $r['json'] === [], 'token adulterado → []', $r);
@@ -450,7 +446,7 @@ function teste_alterar(): void {
     $m = $r['json'][0] ?? [];
     verifica(($m['servico_id'] ?? null) === $s['servico_id'] && ($m['barbeiro_id'] ?? null) === $s['barbeiro_id'], 'lista inclui servico_id e barbeiro_id', $r);
 
-    // Review Focus 3: token adulterado ou de outra marcação → 404
+    // token adulterado ou de outra marcação → 404
     $adulterado = substr($tok, 0, -1) . ($tok[-1] === 'a' ? 'b' : 'a');
     $r = pedido('POST', "marcacoes/$id/cancelar", ['token' => $adulterado]);
     verifica($r['status'] === 404 && ($r['json']['erro']['codigo'] ?? '') === 'marcacao_nao_encontrada', 'cancelar com token adulterado 404', $r);
@@ -465,7 +461,7 @@ function teste_alterar(): void {
     $r = pedido('GET', 'barbearias/rlbarber');
     verifica(($r['json']['antecedencia_alteracao_horas'] ?? null) === 0, 'antecedência configurada (0) chega à API', $r);
 
-    // Review Focus 1: o horário seguinte sobrepõe-se ao da própria marcação e tem de ser aceite
+    // o horário seguinte sobrepõe-se ao da própria marcação e tem de ser aceite
     $seguinte = $s['slots'][array_search($horas[0], $s['slots'], true) + 1] ?? null;
     $r = pedido('POST', "marcacoes/$id/remarcar", ['token' => $tok, 'barbeiro_id' => $s['barbeiro_id'], 'data' => $s['data'], 'hora' => $seguinte]);
     verifica($r['status'] === 200 && ($r['json']['estado'] ?? '') === 'confirmada' && ($r['json']['inicio'] ?? '') === "{$s['data']} $seguinte:00",
@@ -502,7 +498,7 @@ function teste_alterar(): void {
         verifica(false, 'há 2 outros dias com horários livres');
     }
 
-    // Review Focus 5: limite do prazo (24 h, valor por omissão)
+    // limite do prazo (24 h, valor por omissão)
     antecedenciaTeste(null);
     $GLOBALS['tel_alt'] = '9150001' . substr($GLOBALS['tel_digitos'], -2);
     [$b, $tokB] = marcacaoConfirmada($horas[3], $GLOBALS['tel_alt']);
@@ -568,7 +564,7 @@ function teste_jwt(): void {
     [$h, $p, $s] = explode('.', $jwt);
     verifica(json_decode(base64_decode(strtr($h, '-_', '+/')), true) === ['alg' => 'HS256', 'typ' => 'JWT'], 'cabeçalho HS256/JWT');
 
-    // Review Focus 2: tokens forjados
+    // tokens forjados
     $semAlg = b64url('{"alg":"none","typ":"JWT"}') . '.' . $p . '.';
     verifica(jwtValidar($semAlg, $seg) === null, 'alg none recusado');
     $hs512 = b64url('{"alg":"HS512","typ":"JWT"}') . '.' . $p;
@@ -608,7 +604,7 @@ function teste_politica_codigo(): void {
     verifica($ok && !deveDevolverCodigo(['api_codigo_se_email_falhar' => 'sim'], false), 'só aceita true literal');
 }
 
-/** Review Focus 3: todas as rotas GET respondem JSON válido */
+/** todas as rotas GET respondem JSON válido */
 function teste_sempre_json(): void {
     $rotas = [
         'barbearias/rlbarber', 'barbearias/nao-existe', 'coisa/qualquer',

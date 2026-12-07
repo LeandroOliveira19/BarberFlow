@@ -58,6 +58,21 @@ publico/             Endereços antigos que reencaminham para o index.php
 uploads/             Fotografias dos barbeiros (criada pelo sistema; fora do git)
 ```
 
+### Encontrar cada parte no código
+
+Cada ficheiro começa com um comentário curto com palavras-chave. Para ir direto a uma parte, pesquisar a palavra no editor
+(por exemplo, **Ctrl+Shift+F** no VS Code):
+
+| Palavra-chave | O que mostra |
+|---|---|
+| `#SITE`, `#TEMA`, `#MARCAR`, `#CODIGO`, `#CANCELAR`, `#REMARCAR` | site público, temas e marcações (com o código de confirmação) |
+| `#API`, `#JSON`, `#JWT` | API da app: cada rota tem `#API GET …` ou `#API POST …` por cima do handler |
+| `#GESTAO`, `#PERMISSOES`, `#CSRF`, `#MODULAR` | entrada da gestão, perfis, proteção dos formulários e módulos `?m=&a=` |
+| `#LOGIN`, `#LOGOUT`, `#SESSAO`, `#2FA`, `#SENHA`, `#CONVITE` | contas da gestão e segurança |
+| `#AGENDA`, `#BARBEIROS`, `#SERVICOS`, `#STOCK`, `#PEDIDOS`, `#BANCADAS`, `#FORNECEDORES`, `#DEFINICOES`, `#PERFIL`, `#DASHBOARD` | módulos da gestão |
+| `#EMAIL`, `#LEMBRETE`, `#REVIEWS`, `#UPLOAD`, `#HTTPS` | emails, lembretes, reviews do Google, imagens e certificados |
+| `#BD`, `#VALIDACAO`, `#CONFIG`, `#TESTES`, `#ANTIGO` | classes da BD, validação, configuração, testes e páginas antigas |
+
 ## Instalação local (XAMPP)
 
 1. **Código:** clona para dentro do `htdocs`, ex.: `C:\xampp\htdocs\projeto\projeto`.

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/certificados.php';
 
-// Envia o código de confirmação da marcação (pela Brevo). Emails de teste (example.com, .test) não recebem nada.
+// #EMAIL #CODIGO: envia o código de confirmação da marcação (Brevo); emails de teste (example.com, .test) não recebem.
 function enviarCodigoEmail(string $destinatario, string $nomeBarbearia, string $codigo, string $emailBarbearia = ''): bool {
     if (!filter_var($destinatario, FILTER_VALIDATE_EMAIL)) return false;
     if (defined('ENVIAR_EMAIL') && ENVIAR_EMAIL === false) return false;

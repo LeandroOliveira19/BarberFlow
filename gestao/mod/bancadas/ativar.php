@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Reativa a bancada (POST).
+// #BANCADAS: reativa a bancada (POST).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('bancadas', 'listar'));

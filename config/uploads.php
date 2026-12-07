@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Imagens enviadas do dispositivo: só JPG, PNG ou WEBP até 2 MB.
+// #UPLOAD: imagens enviadas do dispositivo (só JPG, PNG ou WEBP, até 2 MB).
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 const IMAGEM_MAX_BYTES = 2 * 1024 * 1024;

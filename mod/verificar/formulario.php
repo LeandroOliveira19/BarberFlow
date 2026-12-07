@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: verificar / formulario (GET + POST verificar/reenviar; incluído pelo index.php público)
+// #CODIGO: confirmar a marcação com o código (POST verificar ou reenviar).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 /* O contexto vem da sessão (criado pelo módulo marcar); o ID da marcação nunca anda no URL. */

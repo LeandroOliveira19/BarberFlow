@@ -1,5 +1,5 @@
 <?php
-// Menu lateral da gestão: só mostra as opções do perfil.
+// #GESTAO #PERMISSOES: menu lateral, só com as opções do perfil.
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 /** Ícones de linha (SVG, traço com currentColor) por módulo. */

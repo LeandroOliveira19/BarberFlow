@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Recuperar a senha: 1) pedir o código por email; 2) escrever o código e a senha nova.
+// #SENHA: recuperar a senha (1. pedir o código por email; 2. escrever o código e a senha nova).
 require __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/modular.php';
 require_once __DIR__ . '/../config/contas.php';

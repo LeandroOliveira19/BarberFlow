@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: stock / transferir — (POST) O CSRF e o perfil já foram validados pelo gestao/index.php.
+// #STOCK: transfere material entre o armazém e as bancadas (POST).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('stock', 'listar'));

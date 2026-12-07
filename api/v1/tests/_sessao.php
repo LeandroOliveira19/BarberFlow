@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Utilitários dos testes web: um "browser" com cookies próprios e utilizadores de teste na BD local.
- * Só para testes locais (php -S 127.0.0.1:8080).
- */
+// #TESTES: utilitários dos testes web (um "browser" com cookies e utilizadores de teste na BD local; só local).
 
 const TESTE_PASSWORD = 'Teste!2026';
 const TESTE_GESTOR   = 'gestor.teste@example.com';

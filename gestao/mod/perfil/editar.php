@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Perfil: os meus dados, o perfil público (barbeiros) e a segurança.
+// #PERFIL #2FA #SENHA: os meus dados, o perfil público (barbeiros) e a segurança.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 $uid = (int)$_SESSION['utilizador_id'];

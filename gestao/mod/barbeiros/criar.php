@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Convida um barbeiro (POST): a conta fica por ativar até ele escolher a senha.
+// #BARBEIROS #CONVITE: convida um barbeiro (POST); a conta fica por ativar até ele escolher a senha.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('barbeiros', 'listar'));
 

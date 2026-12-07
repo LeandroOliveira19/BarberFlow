@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Login da gestão, com limite de tentativas e 2FA quando a conta o tem ligado.
+// #LOGIN #2FA: login da gestão, com limite de tentativas e 2FA quando a conta o tem ligado.
 require __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/modular.php';
 require_once __DIR__ . '/../config/contas.php';

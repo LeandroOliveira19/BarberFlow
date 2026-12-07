@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: marcar / formulario (GET passos + POST criar; incluído pelo index.php público)
+// #MARCAR: marcação no site (GET mostra os passos; POST cria a marcação).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 require_once __DIR__ . '/../../config/reservas.php'; // normalizarParaNome()
 

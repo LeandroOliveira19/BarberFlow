@@ -1,11 +1,8 @@
 <?php
 declare(strict_types=1);
 
-/*
- * Emails das marcações: confirmação (com link para cancelar) e lembrete no dia anterior.
- * Não há cron na UA: os lembretes são verificados quando alguém usa o site, a app ou a gestão
- * (no máximo de 10 em 10 minutos por barbearia).
- */
+// #EMAIL #LEMBRETE #CANCELAR: emails das marcações (confirmação com link para cancelar, lembrete na véspera, aviso ao barbeiro).
+// Sem cron na UA: os lembretes correm quando alguém usa o site, a app ou a gestão (no máximo de 10 em 10 min).
 
 require_once __DIR__ . '/mailer_contas.php';
 require_once __DIR__ . '/marcacoes.php';

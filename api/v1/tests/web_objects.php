@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Testes das classes de entidade (objects/) — CRUD em POO (atividade 06).
- * Só local (usa a BD diretamente). Uso: php api/v1/tests/web_objects.php
- */
+// #TESTES #BD: CRUD das classes de objects/ e isolamento entre barbearias. Uso: php api/v1/tests/web_objects.php
 
 require_once __DIR__ . '/../../../config/db.php';
 $O = __DIR__ . '/../../../objects/';

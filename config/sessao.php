@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Abre a sessão com o cookie protegido (HttpOnly, SameSite e Secure em HTTPS).
+// #SESSAO: abre a sessão com o cookie protegido (HttpOnly, SameSite e Secure em HTTPS).
 function iniciarSessaoSegura(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
     ini_set('session.use_strict_mode', '1');

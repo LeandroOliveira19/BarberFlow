@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Ativar a conta de um barbeiro convidado (o link do email vale 48 h e uma só vez).
+// #CONVITE: ativar a conta de um barbeiro convidado (o link do email vale 48 h e uma só vez).
 require __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/modular.php';
 require_once __DIR__ . '/../config/contas.php';

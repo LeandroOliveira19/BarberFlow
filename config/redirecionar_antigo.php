@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// As páginas antigas usam isto para mandar o visitante para o endereço novo.
+// #ANTIGO: as páginas antigas mandam o visitante para o endereço novo.
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 function redirecionarParaModulo(string $index, string $modulo, string $acao): never {

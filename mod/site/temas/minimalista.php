@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Tema MINIMALISTA do site (estrutura visual do módulo site/ver)
+// #SITE #TEMA: tema Minimalista do site.
 if (count(get_included_files()) === 1) { header('Location: ../../../index.php'); exit; }
 
 /**

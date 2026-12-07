@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Teste do formulário do SITE (publico/marcar.php): um cliente não pode fazer duas marcações no mesmo dia.
- * Só local (usa a BD para limpar). Uso: php api/v1/tests/web_marcar.php
- */
+// #TESTES #MARCAR: no site, um cliente não pode fazer duas marcações no mesmo dia. Uso: php api/v1/tests/web_marcar.php
 
 $BASE = 'http://127.0.0.1:8080/projeto/projeto';
 $jar  = tempnam(sys_get_temp_dir(), 'cj');

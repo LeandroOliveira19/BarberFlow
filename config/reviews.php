@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/*
- * Reviews do Google (pelo Apify), guardadas na BD durante 24 h.
- * Se o Apify falhar, mostra as antigas e só volta a tentar 30 min depois.
- */
+// #REVIEWS: reviews do Google (Apify) guardadas na BD 24 h; se o Apify falhar, mostra as antigas e tenta de novo 30 min depois.
 
 require_once __DIR__ . '/certificados.php';
 require_once __DIR__ . '/../objects/Configuracao.php';

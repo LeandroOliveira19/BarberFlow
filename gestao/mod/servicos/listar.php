@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: servicos / listar — incluído por gestao/index.php
+// #SERVICOS: lista dos serviços.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 $msg = '';

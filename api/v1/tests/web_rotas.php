@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Testes da aplicação web modular (gestao/index.php e index.php público).
- * Só local. Uso: php api/v1/tests/web_rotas.php
- */
+// #TESTES #PERMISSOES #CSRF: rotas da gestão e do site, perfis e CSRF. Uso: php api/v1/tests/web_rotas.php
 
 require __DIR__ . '/_sessao.php';
 require_once __DIR__ . '/../../../config/db.php';
@@ -55,7 +52,7 @@ function teste_gestao_base(): void {
     ok(str_contains($r['html'], 'class="sidebar"') && str_contains($r['html'], '</html>'), 'estrutura (menu + fecho) desenhada pelo index', $r);
     ok(substr_count($r['html'], '<html') === 1, 'só um <html> (o módulo não desenha a estrutura)', $r);
 
-    // Review Focus 1: parâmetros maliciosos nunca incluem fora de mod/
+    // parâmetros maliciosos nunca incluem fora de mod/
     foreach (['?m=../../config&a=db', '?m=dashboard&a=../../../config/db', '?m%5B%5D=x', '?m=DASHBOARD&a=ver', '?m=nao_existe&a=ver'] as $q) {
         $r = $g->get('gestao/index.php' . $q);
         ok($r['status'] === 200 && str_contains($r['html'], 'Dashboard') && semErrosPhp($r['html']), "parâmetros inválidos $q → dashboard", $r);
@@ -130,7 +127,7 @@ function teste_agenda_perfil(): void {
     $r = $g->get('gestao/perfil.php?force=1');
     ok($r['status'] === 302 && str_contains($r['local'], 'm=perfil') && str_contains($r['local'], 'force=1'), 'perfil.php antigo redireciona', $r);
 
-    // Review Focus 3: obrigação de alterar a password não se contorna com ?m=
+    // obrigação de alterar a password não se contorna com ?m=
     $pdo->exec("UPDATE utilizadores SET precisa_alterar_password = 1 WHERE email = '" . TESTE_BARBEIRO . "'");
     $f = new Sessao($BASE); $f->login(TESTE_BARBEIRO);
     $r = $f->get('gestao/index.php?m=agenda&a=listar');
@@ -182,7 +179,7 @@ function teste_modulos_gestor(): void {
         ok($r['status'] === 302 && str_contains($r['local'], "m=$m"), "$m.php antigo redireciona", $r);
     }
 
-    // Criar → editar → apagar um serviço pela gestão (Review Focus 4: os 302 provam que não há saída antes do header)
+    // Criar → editar → apagar um serviço pela gestão (os 302 provam que não há saída antes do header)
     $r = $g->get('gestao/index.php?m=servicos&a=listar');
     $csrf = Sessao::csrf($r['html']);
     $r = $g->post('gestao/index.php?m=servicos&a=guardar', ['nome' => 'Serviço Rotas', 'duracao_minutos' => 30, 'preco' => '9,50', 'descricao' => '', 'csrf' => $csrf]);
@@ -198,7 +195,7 @@ function teste_modulos_gestor(): void {
     $r = $g->get('gestao/index.php?m=servicos&a=listar');
     ok(str_contains($r['html'], 'O nome e o preço são obrigatórios'), 'erro de validação chega por mensagem', $r);
 
-    // Review Focus 2: barbeiro com CSRF válido a chamar uma ação de gestor
+    // barbeiro com CSRF válido a chamar uma ação de gestor
     $rb = $b->get('gestao/index.php?m=agenda&a=listar');
     $r = $b->post('gestao/index.php?m=servicos&a=apagar', ['id' => $id, 'csrf' => Sessao::csrf($rb['html'])]);
     ok(servicoTesteExiste($pdo, 'Serviço Rotas 2'), 'barbeiro NÃO consegue apagar serviço (POST direto)', $r);
@@ -320,7 +317,7 @@ function teste_login_seguro(): void {
     ok(!$s->login(TESTE_GESTOR) && str_contains($s->ultima['html'] ?? '', 'Demasiadas tentativas'), '6.º login (mesmo certo) bloqueado com mensagem', $s->ultima);
     $limpar();
 
-    // 2FA (Review Focus 1): com a senha certa e sem o código não se entra em nada
+    // 2FA: com a senha certa e sem o código não se entra em nada
     $segredo = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
     $pdo->prepare("UPDATE utilizadores SET totp_segredo = ?, totp_ativo = 1 WHERE email = ?")->execute([$segredo, TESTE_BARBEIRO]);
     try {
@@ -435,7 +432,7 @@ function teste_senha_com_codigo(): void {
         $g->post('gestao/index.php?m=perfil&a=alterar_password', ['codigo' => $codigo, 'nova_password' => 'Nova!2026x', 'confirmar_password' => 'Nova!2026x', 'csrf' => $csrf]);
         ok(senhaFunciona(TESTE_GESTOR, TESTE_PASSWORD), 'depois de 5 códigos errados o certo já não serve');
 
-        // Recuperar a senha (Review Focus 4: a resposta não revela se o email existe)
+        // Recuperar a senha (a resposta não revela se o email existe)
         $a = new Sessao($BASE);
         $f = $a->get('gestao/recuperar.php');
         ok($f['status'] === 200 && str_contains($f['html'], 'name="email"'), 'recuperar.php pede o email', $f);
@@ -681,7 +678,7 @@ function teste_convite_barbeiro(): void {
     $s = new Sessao($BASE);
     ok(!$s->login('convite1.rotas@example.com', 'qualquer1') && str_contains($s->ultima['html'] ?? '', 'Ativa a conta'), 'conta por ativar não entra', $s->ultima);
 
-    // Ativar (Review Focus 3: o link só serve uma vez)
+    // Ativar (o link só serve uma vez)
     $a = new Sessao($BASE);
     $f = $a->get('gestao/ativar.php?t=' . $token);
     ok($f['status'] === 200 && str_contains($f['html'], 'name="nova_password"') && str_contains($f['html'], 'Barbeiro Convite Rotas'), 'link de ativação abre o formulário da senha', $f);

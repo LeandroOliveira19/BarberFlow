@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Tokens JWT (HS256) sem bibliotecas. Qualquer outro algoritmo é recusado.
+// #JWT: tokens HS256 sem bibliotecas; qualquer outro algoritmo é recusado.
 
 function jwtB64Codificar(string $dados): string {
     return rtrim(strtr(base64_encode($dados), '+/', '-_'), '=');

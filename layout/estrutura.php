@@ -1,5 +1,5 @@
 <?php
-// Estrutura das páginas públicas (incluída pelo index.php). O <head> vem do módulo ($CABECALHO).
+// #SITE: estrutura das páginas públicas (o <head> vem do módulo, em $CABECALHO).
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 ?>
 <!DOCTYPE html>

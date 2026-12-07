@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Validação das Definições e do Perfil. Devolve o primeiro erro ou os valores já limpos.
+// #DEFINICOES #PERFIL #VALIDACAO: valida as Definições e o Perfil (devolve o 1.º erro ou os valores limpos).
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 const FONTES_TITULO   = ['Cinzel', 'Playfair Display', 'Montserrat', 'Outfit'];

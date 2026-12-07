@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// API da app: cada pedido chega a index.php?r=<rota>.
+// #API: entrada da API da app (index.php?r=<rota>); as rotas estão na tabela $rotas, no fim.
 
 require __DIR__ . '/_lib.php';
 instalarProtecaoJson();
@@ -20,6 +20,7 @@ set_exception_handler(function (Throwable $e): void {
 
 /* ===================== Handlers ===================== */
 
+// #API GET barbearias/{slug}: dados públicos da barbearia.
 function h_barbearia(PDO $pdo, array $p): never {
     $b   = resolverBarbearia($pdo, $p[0]);
     $cfg = configBarbearia($pdo, $b['id']);
@@ -49,6 +50,7 @@ function h_barbearia(PDO $pdo, array $p): never {
     ]);
 }
 
+// #API #SERVICOS GET barbearias/{slug}/servicos: serviços ativos.
 function h_servicos(PDO $pdo, array $p): never {
     $b  = resolverBarbearia($pdo, $p[0]);
     $st = $pdo->prepare("SELECT id, nome, descricao, duracao_minutos, preco FROM servicos
@@ -64,6 +66,7 @@ function h_servicos(PDO $pdo, array $p): never {
     responder($lista);
 }
 
+// #API #BARBEIROS GET barbearias/{slug}/equipa: barbeiros ativos, com o perfil público.
 function h_equipa(PDO $pdo, array $p): never {
     $b   = resolverBarbearia($pdo, $p[0]);
     $ids = array_map(fn($x) => (int)$x['id'], barbeirosReservaveis($pdo, $b['id']));
@@ -83,6 +86,7 @@ function h_equipa(PDO $pdo, array $p): never {
     ], $st->fetchAll(PDO::FETCH_ASSOC)));
 }
 
+// #API #REVIEWS GET barbearias/{slug}/reviews: reviews do Google.
 function h_reviews(PDO $pdo, array $p): never {
     require_once __DIR__ . '/../../config/reviews.php';
     $b       = resolverBarbearia($pdo, $p[0]);
@@ -112,6 +116,7 @@ function paramInt(string $nome): int {
     return (int)$v;
 }
 
+// #API #MARCAR GET barbearias/{slug}/disponibilidade: horários livres de um barbeiro num dia.
 function h_disponibilidade(PDO $pdo, array $p): never {
     $b        = resolverBarbearia($pdo, $p[0]);
     $servico  = paramInt('servico_id');
@@ -140,6 +145,7 @@ function h_disponibilidade(PDO $pdo, array $p): never {
 }
 
 
+// #API #MARCAR POST barbearias/{slug}/marcacoes: cria a marcação por confirmar e envia o #CODIGO.
 function h_criar_marcacao(PDO $pdo, array $p): never {
     $b = resolverBarbearia($pdo, $p[0]);
     segredoApi(); // falha cedo (500) se o segredo não estiver configurado, antes de criar a marcação
@@ -161,6 +167,7 @@ function marcacaoOu404(PDO $pdo, string $id): array {
     return $m;
 }
 
+// #API #CODIGO POST marcacoes/{id}/verificar: confirma com o código e devolve o token (#JWT).
 function h_verificar(PDO $pdo, array $p): never {
     $m = marcacaoOu404($pdo, $p[0]);
     $corpo = corpoJson();
@@ -176,6 +183,7 @@ function h_verificar(PDO $pdo, array $p): never {
     ]);
 }
 
+// #API #CODIGO POST marcacoes/{id}/reenviar: envia um código novo.
 function h_reenviar(PDO $pdo, array $p): never {
     $m = marcacaoOu404($pdo, $p[0]);
     exigirTokenPendente($m, corpoJson());
@@ -185,7 +193,7 @@ function h_reenviar(PDO $pdo, array $p): never {
     responder($out);
 }
 
-/** GET marcacoes?tokens=id:tok,id:tok — só devolve marcações cujo token (JWT ou antigo) é válido. */
+// #API GET marcacoes?tokens=id:tok,…: só devolve as marcações com token válido (#JWT ou antigo).
 function h_listar_marcacoes(PDO $pdo, array $p): never {
     $pares = [];
     foreach (array_slice(explode(',', (string)($_GET['tokens'] ?? '')), 0, 50) as $par) {
@@ -231,7 +239,7 @@ function marcacaoComToken(PDO $pdo, string $id, array $corpo): array {
     return $m;
 }
 
-/** POST marcacoes/{id}/cancelar {token} */
+// #API #CANCELAR POST marcacoes/{id}/cancelar {token}
 function h_cancelar(PDO $pdo, array $p): never {
     $m = marcacaoComToken($pdo, $p[0], corpoJson());
     cancelarMarcacaoCliente($pdo, $m);
@@ -240,7 +248,7 @@ function h_cancelar(PDO $pdo, array $p): never {
     responder(itemMarcacao(carregarMarcacaoPorId($pdo, (int)$m['id'])));
 }
 
-/** POST marcacoes/{id}/remarcar {token, barbeiro_id, data, hora} */
+// #API #REMARCAR POST marcacoes/{id}/remarcar {token, barbeiro_id, data, hora}
 function h_remarcar(PDO $pdo, array $p): never {
     $corpo = corpoJson();
     $m = marcacaoComToken($pdo, $p[0], $corpo);

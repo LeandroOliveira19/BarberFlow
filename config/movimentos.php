@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Regista cada movimento de stock: entrada, transferência, consumo, perda ou ajuste.
+// #STOCK: regista cada movimento (entrada, transferência, consumo, perda ou ajuste).
 
 function registarMovimento(
     PDO $pdo,

@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: dashboard / ver  (incluído por gestao/index.php)
+// #DASHBOARD: painel inicial da gestão.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 $nome = (string)$_SESSION['utilizador_nome'];

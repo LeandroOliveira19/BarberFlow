@@ -1,5 +1,5 @@
 <?php
-// Exemplo: copia para "credenciais.php" e preenche. O credenciais.php nunca vai para o GitHub.
+// #CONFIG: exemplo; copiar para credenciais.php, que nunca vai para o GitHub.
 
 return [
     // Base de dados da UA

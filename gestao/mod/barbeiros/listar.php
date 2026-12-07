@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: barbeiros / listar — incluído por gestao/index.php
+// #BARBEIROS: lista da equipa.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 $msg = '';

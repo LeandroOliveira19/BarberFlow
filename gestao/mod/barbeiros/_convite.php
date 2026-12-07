@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Parte partilhada por barbeiros/criar e barbeiros/reenviar_convite (o "_" impede que seja ação).
+// #BARBEIROS #CONVITE: parte comum de criar e reenviar_convite (o "_" impede que seja uma ação).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/../../../config/contas.php';

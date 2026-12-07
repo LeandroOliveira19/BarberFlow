@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Regras das marcações usadas pela API. Os erros são lançados como ReservaErro.
+// #MARCAR #REMARCAR #CANCELAR: regras das marcações da API (os erros são lançados como ReservaErro).
 
 require_once __DIR__ . '/marcacoes.php';
 require_once __DIR__ . '/mailer_codigo.php';

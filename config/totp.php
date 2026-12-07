@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Códigos de 6 dígitos para a app autenticadora (2FA), sem bibliotecas.
+// #2FA: códigos de 6 dígitos da app autenticadora (TOTP), sem bibliotecas.
 
 const BASE32_ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Funções dos módulos (?m=&a=), usadas pelo site e pela gestão.
+// #MODULAR: funções dos módulos (?m=&a=), usadas pelo site e pela gestão.
 
 // Este ficheiro só pode ser incluído, nunca aberto diretamente
 if (count(get_included_files()) === 1) {

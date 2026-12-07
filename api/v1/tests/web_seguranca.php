@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Testes das funções de segurança puras (sem servidor nem BD): TOTP/base32 (RFC 6238).
- * Uso: php api/v1/tests/web_seguranca.php
- */
+// #TESTES #2FA: funções de segurança puras (TOTP, base32…). Uso: php api/v1/tests/web_seguranca.php
 
 $TOTAL = 0; $FALHAS = 0;
 function ok(bool $c, string $t): void {

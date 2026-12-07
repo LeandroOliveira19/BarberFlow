@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Definições da barbearia. A aparência do site não se muda aqui.
+// #DEFINICOES: formulário das Definições da barbearia (a aparência do site não se muda aqui).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/../../../config/formularios.php';

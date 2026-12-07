@@ -1,5 +1,5 @@
 <?php
-// Funções das marcações usadas pelo site e pela gestão.
+// #MARCAR: funções das marcações usadas pelo site e pela gestão (e também e(), corHex()…).
 declare(strict_types=1);
 
 date_default_timezone_set('Europe/Lisbon');

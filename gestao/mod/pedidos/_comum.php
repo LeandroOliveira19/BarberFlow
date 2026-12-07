@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// pedidos: preparação partilhada pela leitura e pelas ações (não é uma ação)
+// #PEDIDOS: preparação comum à leitura e às ações (não é uma ação).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 $bid = (int)$_SESSION['barbearia_id'];

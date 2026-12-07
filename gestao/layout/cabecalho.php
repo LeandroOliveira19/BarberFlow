@@ -1,5 +1,5 @@
 <?php
-// Estrutura da gestão: <head> e abertura do <body> (incluído por gestao/index.php)
+// #GESTAO: <head> e abertura do <body> da gestão.
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 ?>
 <!DOCTYPE html>

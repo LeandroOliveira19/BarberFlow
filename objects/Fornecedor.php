@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Classe da entidade Fornecedor (tabela fornecedores).
+// #FORNECEDORES #BD: classe Fornecedor (tabela fornecedores).
 if (count(get_included_files()) === 1) { header('Location: ../index.php'); exit; }
 
 class Fornecedor {

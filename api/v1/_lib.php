@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// Funções de apoio da API: todas as respostas saem em JSON por responder() ou erro().
+// #API #JSON: utilitários da API; todas as respostas saem em JSON por responder() e erro().
 
 $GLOBALS['API_RESPONDIDO'] = false;
 

@@ -1,5 +1,5 @@
 <?php
-// Exemplo: copia para "db.php". Os dados da ligação vêm do credenciais.php.
+// #CONFIG #BD: exemplo; copiar para db.php (os dados da ligação vêm do credenciais.php).
 
 declare(strict_types=1);
 

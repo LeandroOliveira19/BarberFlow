@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: stock / listar — incluído por gestao/index.php
+// #STOCK: stock por material e por bancada.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 require_once __DIR__ . '/_comum.php';

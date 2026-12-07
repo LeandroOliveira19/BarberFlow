@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/*
- * Entrada da gestão: confirma a sessão, escolhe o módulo (?m=&a=),
- * valida o CSRF nos POST e desenha a página.
- */
+// #GESTAO #PERMISSOES #CSRF: entrada da gestão; confirma a sessão, escolhe o módulo (?m=&a=) pelo perfil, valida o CSRF nos POST e desenha a página.
 
 require __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../config/marcacoes.php';   // utilitários partilhados (e(), corHex(), ...)

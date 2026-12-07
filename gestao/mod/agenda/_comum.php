@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Agenda: estados, filtros e urlAgenda() partilhados por listar.php e estado.php
+// #AGENDA: estados, filtros e urlAgenda() partilhados por listar e estado.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 $uid             = (int)$_SESSION['utilizador_id'];

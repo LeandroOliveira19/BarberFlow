@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Módulo: barbeiros / reenviar_convite (POST, só gestor): link novo; o anterior deixa de valer.
+// #BARBEIROS #CONVITE: envia um link novo (POST, só gestor); o anterior deixa de valer.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('barbeiros', 'listar'));
 

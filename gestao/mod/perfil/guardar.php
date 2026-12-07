@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-// Guarda o perfil (POST). As regras estão em config/formularios.php.
+// #PERFIL: guarda o perfil (POST); as regras estão em config/formularios.php.
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirecionar(urlModulo('perfil', 'editar'));
