@@ -111,11 +111,12 @@ function teste_disponibilidade(): void {
             $data = (new DateTime('today'))->modify("+$d days")->format('Y-m-d');
             $r = pedido('GET', $rota, null, ['servico_id' => $sv, 'barbeiro_id' => $barb['id'], 'data' => $data]);
             if ($r['status'] !== 200) { verifica(false, "disponibilidade $data 200", $r); return; }
-            if (!empty($r['json']['slots'])) $encontrado = [$sv, (int)$barb['id'], $data, $r['json']];
+            // os testes seguintes precisam de 4 horários com 2 h de intervalo (um sábado só com manhã não chega)
+            if (count(slotsEspacados($r['json']['slots'] ?? [], 120)) >= 4) $encontrado = [$sv, (int)$barb['id'], $data, $r['json']];
         }
         if ($encontrado) break;
     }
-    verifica($encontrado !== null, 'há pelo menos um dia com slots livres nos próximos 14 dias');
+    verifica($encontrado !== null, 'há um dia com 4 horários livres espaçados nos próximos 14 dias');
     if (!$encontrado) return;
     [$sv, $bb, $data, $json] = $encontrado;
     verifica($json['data'] === $data, 'data ecoada');
