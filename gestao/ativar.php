@@ -18,10 +18,8 @@ if ($u && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $confirmar = (string)($_POST['confirmar_password'] ?? '');
     if (!csrfValido()) {
         $erro = 'O formulário expirou. Tenta de novo.';
-    } elseif (!senhaValida($nova)) {
-        $erro = SENHA_REGRA;
-    } elseif ($nova !== $confirmar) {
-        $erro = 'As duas senhas não coincidem.';
+    } elseif (($erroSenha = erroNovaSenha($nova, $confirmar)) !== null) {
+        $erro = $erroSenha;
     } else {
         ativarConta($pdo, (int)$u['id'], $nova);
         terminarSessaoAtual();   // quem ativou tem de entrar com a SUA conta, nunca com a sessão que estava aberta

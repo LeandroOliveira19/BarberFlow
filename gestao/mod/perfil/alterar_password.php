@@ -13,13 +13,11 @@ $nova      = (string)($_POST['nova_password'] ?? '');
 $confirmar = (string)($_POST['confirmar_password'] ?? '');
 
 // A senha é validada antes do código, para uma senha fraca não gastar o código
-if (!senhaValida($nova)) {
-    $erro = SENHA_REGRA;
-} elseif ($nova !== $confirmar) {
-    $erro = 'As duas senhas não coincidem.';
-} elseif (!validarCodigoSeguranca($pdo, $uid, 'alterar_password', $codigo)) {
+$erro = erroNovaSenha($nova, $confirmar);
+if ($erro === null && !validarCodigoSeguranca($pdo, $uid, 'alterar_password', $codigo)) {
     $erro = 'Código errado ou expirado. Pede um código novo.';
-} else {
+}
+if ($erro === null) {
     definirSenha($pdo, $uid, $nova);
     $_SESSION['precisa_alterar_password'] = 0;
     $_SESSION['sessao_versao'] = (int)($_SESSION['sessao_versao'] ?? 0) + 1;   // esta sessão continua; as outras caem

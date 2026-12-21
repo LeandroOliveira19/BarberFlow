@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Só contas de teste (example.com…): numa conta real, mostrar o código entregava-a a quem soubesse o email
                 if (emailDeTeste($email) && mostrarCodigoNoEcra($enviado)) $_SESSION['recuperar_codigo_ecra'] = $codigo;
             } else {
-                password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT);   // trabalho equivalente ao criar o código
+                hashSenhaGerada();   // trabalho equivalente ao criar o código (o tempo de resposta não revela se a conta existe)
             }
             $_SESSION['recuperar_email'] = $email;
             header('Location: recuperar.php?passo=2');   // igual com ou sem conta
@@ -54,10 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nova      = (string)($_POST['nova_password'] ?? '');
         $confirmar = (string)($_POST['confirmar_password'] ?? '');
         $u = filter_var($email, FILTER_VALIDATE_EMAIL) ? contaParaRecuperar($pdo, $email) : null;
-        if (!senhaValida($nova)) {
-            $erro = SENHA_REGRA;
-        } elseif ($nova !== $confirmar) {
-            $erro = 'As duas senhas não coincidem.';
+        if (($erroSenha = erroNovaSenha($nova, $confirmar)) !== null) {
+            $erro = $erroSenha;
         } elseif (!$u || !validarCodigoSeguranca($pdo, (int)$u['id'], 'recuperar_password', $codigo)) {
             $erro = 'Código errado ou expirado.';
         } else {

@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 // #LOGIN #SESSAO #CONVITE: contas da gestão (tentativas de login, sessão, códigos de segurança e convites).
+// As funções da palavra-passe estão em senhas.php.
+require_once __DIR__ . '/senhas.php';
 
 const LOGIN_MAX_POR_EMAIL = 5;    // falhas por email em LOGIN_JANELA_MIN minutos
 const LOGIN_MAX_POR_IP    = 20;   // falhas por IP na mesma janela
@@ -70,17 +72,10 @@ function totpAceitar(PDO $pdo, int $uid, string $segredo, string $codigo): bool 
     return $up->rowCount() === 1;
 }
 
-/* ---------- Senhas e códigos de segurança por email ---------- */
+/* ---------- Códigos de segurança por email ---------- */
 
 const CODIGO_SEG_VALIDADE_MIN = 15;
 const CODIGO_SEG_MAX_TENTATIVAS = 5;
-
-/** Mínimo 8 caracteres, com pelo menos uma letra e um algarismo. */
-function senhaValida(string $s): bool {
-    return mb_strlen($s) >= 8 && preg_match('/\p{L}/u', $s) && preg_match('/\d/', $s);
-}
-
-const SENHA_REGRA = 'A senha tem de ter pelo menos 8 caracteres, com letras e números.';
 
 const CODIGO_SEG_MAX_PEDIDOS = 3;   // por conta e finalidade, em 15 minutos
 
@@ -119,12 +114,6 @@ function validarCodigoSeguranca(PDO $pdo, int $uid, string $finalidade, string $
     return false;
 }
 
-/** Grava a senha nova (hash), tira a obrigação de a mudar e faz cair as outras sessões. */
-function definirSenha(PDO $pdo, int $uid, string $senha): void {
-    $pdo->prepare("UPDATE utilizadores SET password_hash = ?, precisa_alterar_password = 0, sessao_versao = sessao_versao + 1 WHERE id = ?")
-        ->execute([password_hash($senha, PASSWORD_DEFAULT), $uid]);
-}
-
 /* ---------- Convites de barbeiros ---------- */
 
 const CONVITE_VALIDADE_HORAS = 48;
@@ -143,12 +132,6 @@ function utilizadorPorConvite(PDO $pdo, string $token): ?array {
     $st = $pdo->prepare("SELECT * FROM utilizadores WHERE convite_token_hash = ? AND convite_expira_em > NOW() AND ativo = 1");
     $st->execute([hash('sha256', $token)]);
     return $st->fetch(PDO::FETCH_ASSOC) ?: null;
-}
-
-/** O barbeiro escolheu a senha: a conta fica ativa e o link deixa de servir. */
-function ativarConta(PDO $pdo, int $uid, string $senha): void {
-    $pdo->prepare("UPDATE utilizadores SET password_hash = ?, convite_token_hash = NULL, convite_expira_em = NULL,
-                   precisa_alterar_password = 0 WHERE id = ?")->execute([password_hash($senha, PASSWORD_DEFAULT), $uid]);
 }
 
 /** URL absoluto de gestao/ativar.php (a partir do pedido atual, que corre dentro de gestao/). */

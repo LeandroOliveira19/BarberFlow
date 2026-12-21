@@ -49,7 +49,7 @@ api/v1/              API REST da app (index.php) e testes automáticos (tests/)
 objects/             Classes por entidade (Servico, Fornecedor, Bancada, Configuracao)
 config/              Configuração e bibliotecas próprias:
                        db.php · credenciais.php (fora do git) · modular.php (rotas, CSRF, flash)
-                       sessao.php (sessão segura) · contas.php (login, códigos, convites)
+                       sessao.php (sessão segura) · contas.php (login, códigos, convites) · senhas.php (regras e gravação da senha)
                        jwt.php · totp.php (2FA) · reservas.php · marcacoes.php · mailer_*.php
 assets/js/qrcode.js  Biblioteca só de desenho do QR code do 2FA (MIT)
 sql/                 Migrações da BD (correr por ordem de data) e utilizadores de teste

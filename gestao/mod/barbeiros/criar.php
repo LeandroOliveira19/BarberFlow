@@ -25,10 +25,10 @@ if ($st->fetch()) {
 
 $pdo->beginTransaction();
 try {
-    // Senha aleatória que ninguém conhece: só o link do convite permite escolher a verdadeira
+    // Senha gerada que ninguém conhece (config/senhas.php): só o link do convite permite escolher a verdadeira
     $pdo->prepare("INSERT INTO utilizadores (barbearia_id, nome, email, password_hash, telefone, tipo, precisa_alterar_password)
                    VALUES (?, ?, ?, ?, ?, 'barbeiro', 0)")
-        ->execute([$bid, $nome, $email, password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), $telefone !== '' ? $telefone : null]);
+        ->execute([$bid, $nome, $email, hashSenhaGerada(), $telefone !== '' ? $telefone : null]);
     $novoId = (int)$pdo->lastInsertId();
     if ($bancada_id) {
         $pdo->prepare("UPDATE bancadas SET barbeiro_id = ? WHERE id = ? AND barbearia_id = ? AND barbeiro_id IS NULL")

@@ -49,6 +49,27 @@ if (!is_file(__DIR__ . '/../../../config/totp.php')) {
     ok(str_contains($uri, rawurlencode('gestor+teste@example.com')), 'URI codifica o email');
 }
 
+// Palavra-passe dos barbeiros: as funções vivem em config/senhas.php e as páginas só as chamam
+$raizSenhas = __DIR__ . '/../../..';
+if (!is_file("$raizSenhas/config/senhas.php")) {
+    ok(false, 'config/senhas.php existe');
+} else {
+    require_once "$raizSenhas/config/senhas.php";
+    ok(senhaValida('Barbeiro2026') && !senhaValida('curta1') && !senhaValida('soletrasaqui') && !senhaValida('12345678'), 'regra da senha: 8 caracteres com letras e números');
+    ok(senhaValida('Ação2026') && senhaValida('com "aspas" 9'), 'senha com acentos e aspas aceite');
+    ok(erroNovaSenha('Barbeiro2026', 'Barbeiro2026') === null, 'senha nova válida e confirmada não dá erro');
+    ok(erroNovaSenha('fraca', 'fraca') === SENHA_REGRA, 'senha fraca devolve a regra');
+    ok(erroNovaSenha('Barbeiro2026', 'Barbeiro2027') === 'As duas senhas não coincidem.', 'confirmação diferente é recusada');
+    ok(erroNovaSenha('', '') === SENHA_REGRA, 'senha vazia é recusada');
+    $h1 = hashSenhaGerada();
+    ok(password_get_info($h1)['algo'] !== null && $h1 !== hashSenhaGerada(), 'senha gerada é um hash novo de cada vez');
+    $paginas = ['gestao/ativar.php', 'gestao/recuperar.php', 'gestao/mod/perfil/alterar_password.php', 'gestao/mod/barbeiros/criar.php'];
+    foreach ($paginas as $p) {
+        $codigo = (string)@file_get_contents("$raizSenhas/$p");
+        ok(!str_contains($codigo, 'password_hash(') && !str_contains($codigo, "!== \$confirmar"), "$p só chama as funções de senhas.php");
+    }
+}
+
 // Certificados SSL: o PHP da UA não tem lista de autoridades (cURL errno 60), por isso o projeto leva a sua
 // e todas as chamadas HTTPS externas (Apify, Brevo) têm de a usar. A verificação nunca se desliga.
 $raiz = __DIR__ . '/../../..';

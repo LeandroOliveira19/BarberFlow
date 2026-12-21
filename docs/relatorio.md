@@ -157,7 +157,7 @@ Como estas senhas são públicas, alguém pode mudá-las ou ativar o 2FA nestas 
 |---|---|
 | **CRUD/Pesquisa de entidades (2)** | `gestao/mod/servicos`, `barbeiros`, `bancadas`, `fornecedores`, `stock`, `pedidos`, `definicoes`; `objects/*.php`; pesquisa em `gestao/mod/agenda/listar.php` |
 | **Base de dados: modelos, diagramas e explicação (1)** | [`docs/base-de-dados.md`](base-de-dados.md), `sql/` |
-| **Registo/Login de utilizadores e sessões (2)** | `gestao/login.php`, `gestao/ativar.php`, `gestao/recuperar.php`, `gestao/mod/barbeiros/criar.php`, `config/contas.php`, `gestao/index.php`, `gestao/logout.php` |
+| **Registo/Login de utilizadores e sessões (2)** | `gestao/login.php`, `gestao/ativar.php`, `gestao/recuperar.php`, `gestao/mod/barbeiros/criar.php`, `config/contas.php`, `config/senhas.php`, `gestao/index.php`, `gestao/logout.php` |
 | **Interação segura e abstrata com a BD (1)** | `config/db.php` (PDO), `objects/`, `config/reservas.php`, `vw_agenda` |
 | **Tecnologias base: estrutura, cookies, uploads, mail (2)** | `index.php` + `mod/` + `layout/`, `gestao/index.php` + `gestao/mod/`; cookie `bf_email`; `gestao/mod/perfil/guardar.php`; `config/mailer_*.php` |
 | **Tecnologias avançadas: API REST, JWT, mobile (3)** | `api/v1/index.php`, `api/v1/_lib.php`, `config/jwt.php`; app Android |
