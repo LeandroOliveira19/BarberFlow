@@ -72,6 +72,7 @@ $bancadas_livres = $stmt->fetchAll();
                         <th>Email / Telefone</th>
                         <th>Bancada</th>
                         <th>Estado</th>
+                        <th>2FA</th>
                         <th>Ações</th>
                     </tr>
                 </thead>
@@ -91,6 +92,16 @@ $bancadas_livres = $stmt->fetchAll();
                                     <span class="badge <?= $b['ativo'] ? 'ok' : 'low' ?>">
                                         <?= $b['ativo'] ? 'Ativo' : 'Inativo' ?>
                                     </span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <!-- Pedido do professor: o gestor vê quem já ligou a autenticação de 2 fatores no Perfil -->
+                                <?php if (!empty($b['convite_token_hash'])): ?>
+                                    <span style="color:var(--muted);" title="Ainda não ativou a conta">—</span>
+                                <?php elseif (!empty($b['totp_ativo'])): ?>
+                                    <span class="badge ok" title="Entra com a senha e o código da app autenticadora">Ligada</span>
+                                <?php else: ?>
+                                    <span class="badge low" title="Entra só com a senha">Desligada</span>
                                 <?php endif; ?>
                             </td>
                             <td>

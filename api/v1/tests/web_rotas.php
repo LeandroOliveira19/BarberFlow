@@ -657,6 +657,41 @@ function linkConvite(string $html): string {
     return preg_match('#ativar\.php\?t=([0-9a-f]{64})#', $html, $m) ? $m[1] : '';
 }
 
+/* ===================== Pedido do professor: estado do 2FA na lista de barbeiros ===================== */
+function linhaBarbeiro(string $html, string $email): string {
+    foreach (explode('</tr>', $html) as $linha) {
+        if (str_contains($linha, $email)) return $linha;
+    }
+    return '';
+}
+
+function teste_barbeiros_2fa(): void {
+    global $BASE, $pdo;
+    $g = new Sessao($BASE); $g->login(TESTE_GESTOR);
+    try {
+        $pdo->prepare("UPDATE utilizadores SET totp_ativo = 0 WHERE email = ?")->execute([TESTE_BARBEIRO]);
+        $b = new Sessao($BASE); $b->login(TESTE_BARBEIRO);
+        $rb = $b->get('gestao/index.php?m=barbeiros&a=listar');
+        ok(!str_contains($rb['html'], '<th>2FA</th>'), 'o barbeiro não vê a lista da equipa', $rb);
+
+        $r = $g->get('gestao/index.php?m=barbeiros&a=listar');
+        ok(str_contains($r['html'], '<th>2FA</th>') && semErrosPhp($r['html']), 'lista de barbeiros tem a coluna 2FA', $r);
+        ok(str_contains(linhaBarbeiro($r['html'], TESTE_BARBEIRO), '>Desligada<'), 'barbeiro sem 2FA aparece "Desligada"', $r);
+
+        $pdo->prepare("UPDATE utilizadores SET totp_ativo = 1 WHERE email = ?")->execute([TESTE_BARBEIRO]);
+        $r = $g->get('gestao/index.php?m=barbeiros&a=listar');
+        ok(str_contains(linhaBarbeiro($r['html'], TESTE_BARBEIRO), '>Ligada<'), 'barbeiro com 2FA aparece "Ligada"', $r);
+        ok(!str_contains($r['html'], 'totp_segredo') && !preg_match('/[A-Z2-7]{32}/', linhaBarbeiro($r['html'], TESTE_BARBEIRO)), 'a lista não mostra o segredo do 2FA');
+
+        // Outra barbearia não aparece na lista
+        $outro = (string)$pdo->query("SELECT email FROM utilizadores WHERE barbearia_id <> 1 AND tipo = 'barbeiro' LIMIT 1")->fetchColumn();
+        if ($outro !== '') ok(!str_contains($r['html'], $outro), 'barbeiros de outra barbearia não aparecem', $r);
+
+    } finally {
+        $pdo->prepare("UPDATE utilizadores SET totp_ativo = 0, totp_segredo = NULL WHERE email = ?")->execute([TESTE_BARBEIRO]);
+    }
+}
+
 function teste_convite_barbeiro(): void {
     global $BASE, $pdo;
     $GLOBALS['LIMPEZA'][] = "DELETE FROM tentativas_login WHERE email LIKE 'convite%.rotas@example.com'";
@@ -1167,7 +1202,7 @@ function teste_cancelar_email(): void {
 try {
     criarUtilizadoresTeste($pdo);
     foreach (['teste_modular_helpers', 'teste_gestao_base', 'teste_agenda_perfil', 'teste_modulos_gestor',
-              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email'] as $t) {
+              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_barbeiros_2fa', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email'] as $t) {
         if (function_exists($t)) { echo "--- $t\n"; $t(); }
     }
 } finally {
