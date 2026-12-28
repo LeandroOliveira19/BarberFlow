@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // só na linha de comandos: os testes mexem na BD
 
 // #TESTES #MARCAR: no site, um cliente não pode fazer duas marcações no mesmo dia. Uso: php api/v1/tests/web_marcar.php
 

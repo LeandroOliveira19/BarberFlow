@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // só na linha de comandos: os testes mexem na BD
 
 // #TESTES #2FA: funções de segurança puras (TOTP, base32…). Uso: php api/v1/tests/web_seguranca.php
 

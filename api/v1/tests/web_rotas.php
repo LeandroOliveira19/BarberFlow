@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // só na linha de comandos: os testes mexem na BD
 
 // #TESTES #PERMISSOES #CSRF: rotas da gestão e do site, perfis e CSRF. Uso: php api/v1/tests/web_rotas.php
 
@@ -1227,11 +1228,24 @@ function teste_cabecalhos(): void {
     }
 }
 
+/* ===================== Testes só na linha de comandos ===================== */
+function teste_testes_so_cli(): void {
+    global $BASE;
+    // Pela web só se pede o _sessao.php: os outros mexeriam na BD se o guarda falhasse.
+    $r = (new Sessao($BASE))->get('api/v1/tests/_sessao.php');
+    ok($r['status'] === 404, 'testes: pelo browser respondem 404', $r);
+    foreach (glob(__DIR__ . '/*.php') as $f) {
+        $codigo = (string)preg_replace('#^\s*//.*$#m', '', (string)file_get_contents($f));
+        ok(preg_match('/^<\?php\s+declare\(strict_types=1\);\s+if \(PHP_SAPI !== \'cli\'\) \{ http_response_code\(404\); exit; \}/', $codigo) === 1,
+            'testes: ' . basename($f) . ' só corre na linha de comandos');
+    }
+}
+
 /* ===================== Execução ===================== */
 try {
     criarUtilizadoresTeste($pdo);
     foreach (['teste_modular_helpers', 'teste_gestao_base', 'teste_agenda_perfil', 'teste_modulos_gestor',
-              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_barbeiros_2fa', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email', 'teste_cabecalhos'] as $t) {
+              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_barbeiros_2fa', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email', 'teste_cabecalhos', 'teste_testes_so_cli'] as $t) {
         if (function_exists($t)) { echo "--- $t\n"; $t(); }
     }
 } finally {

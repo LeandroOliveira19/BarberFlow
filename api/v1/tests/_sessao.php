@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // só na linha de comandos: os testes mexem na BD
 
 // #TESTES: utilitários dos testes web (um "browser" com cookies e utilizadores de teste na BD local; só local).
 

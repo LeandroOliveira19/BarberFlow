@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // só na linha de comandos: os testes mexem na BD
 
 // #TESTES #API: testes da API v1.
 // Uso: php api/v1/tests/run.php [base_url] [--so-leitura]  (--so-leitura: só GET, para correr contra a UA sem criar dados)

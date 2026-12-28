@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; } // só na linha de comandos: os testes mexem na BD
 
 // #TESTES #BD: CRUD das classes de objects/ e isolamento entre barbearias. Uso: php api/v1/tests/web_objects.php
 

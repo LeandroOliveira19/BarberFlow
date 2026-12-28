@@ -45,7 +45,7 @@ gestao/
   recuperar.php      "Esqueci-me da senha"
   mod/<módulo>/      Módulos: agenda, barbeiros, bancadas, servicos, stock, pedidos, fornecedores, definicoes, perfil, dashboard
   layout/            Cabeçalho, menu e rodapé da gestão
-api/v1/              API REST da app (index.php) e testes automáticos (tests/)
+api/v1/              API REST da app (index.php) e testes automáticos (tests/, só na linha de comandos)
 objects/             Classes por entidade (Servico, Fornecedor, Bancada, Configuracao)
 config/              Configuração e bibliotecas próprias:
                        db.php · credenciais.php (fora do git) · modular.php (rotas, CSRF, flash)
