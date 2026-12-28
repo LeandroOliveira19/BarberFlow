@@ -89,10 +89,16 @@ Revi o código do site, da gestão e da API e testei a API no servidor local, a 
 | 25 pedidos de marcação seguidos foram todos aceites (emails em massa e horários ocupados) | Limite por email e por IP |
 | Faltavam cabeçalhos de segurança HTTP e a versão do PHP era visível | Cabeçalhos em todas as páginas e na API; versão escondida |
 | A pasta de testes estava publicada no servidor da UA | Apagada do servidor; os testes recusam abrir pelo browser |
+| Os links dos emails usavam o endereço (`Host`) do pedido, que se pode falsificar | Endereço fixo no `credenciais.php` (`url_site`), em `config/endereco.php` |
+| A API deixava perceber se o número de uma marcação existia | Sem o token certo, `verificar` e `reenviar` respondem 404, como se a marcação não existisse |
+| Os tokens das marcações iam no URL, que fica nos registos do servidor | Vão no corpo do pedido (POST); o GET mantém-se para as apps já instaladas |
+| O erro técnico da base de dados aparecia na gestão (stock e pedidos) | Vai para o log; o ecrã mostra uma mensagem simples |
+
+Usei também o Gitleaks (nenhuma chave no histórico dos três repositórios) e o Semgrep (análise do código).
 
 No servidor da UA confirmei os cabeçalhos e o limite por email, no site e na API. O limite por IP foi testado só no servidor local.
 
-**Riscos conhecidos:** o telemóvel identifica o cliente sem senha (a marcação é confirmada com um código por email); a API permite perceber se o número de uma marcação existe; os tokens das marcações não têm validade; o HSTS não está ativo porque o servidor da UA é partilhado com outros grupos.
+**Riscos conhecidos:** o telemóvel identifica o cliente sem senha (a marcação é confirmada com um código por email); os tokens das marcações não têm validade; o HSTS não está ativo porque o servidor da UA é partilhado com outros grupos.
 
 ## 5. Tecnologias base
 
@@ -113,10 +119,10 @@ A API v1 (`api/v1/index.php`) responde sempre em JSON, com códigos HTTP correto
 |---|---|---|
 | GET | `barbearias/{slug}` | Dados, horário e regras da barbearia |
 | GET | `barbearias/{slug}/servicos` · `/equipa` · `/reviews` | Catálogo, equipa, reviews |
-| GET | `barbearias/{slug}/disponibilidade` | Horários livres de um barbeiro num dia |
+| GET · POST | `barbearias/{slug}/disponibilidade` | Horários livres de um barbeiro num dia (POST ao remarcar, com o token) |
 | POST | `barbearias/{slug}/marcacoes` | Criar marcação (envia código) |
 | POST | `marcacoes/{id}/verificar` · `/reenviar` | Confirmar com o código; reenviar |
-| GET | `marcacoes?tokens=id:token,…` | As marcações do cliente |
+| POST | `marcacoes` com `{"tokens": "id:token,…"}` | As marcações do cliente (GET `marcacoes?tokens=…` nas apps antigas) |
 | POST | `marcacoes/{id}/cancelar` · `/remarcar` | Cancelar ou remarcar (até X horas antes) |
 
 **JWT (HS256), feito sem bibliotecas** (`config/jwt.php`):
