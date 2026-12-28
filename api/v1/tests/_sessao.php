@@ -49,7 +49,7 @@ final class Sessao {
         curl_close($ch);
         $cab = substr($resp, 0, $tamCab);
         preg_match('/^Location:\s*(.+)$/mi', $cab, $m);
-        return ['status' => $status, 'html' => substr($resp, $tamCab), 'local' => trim($m[1] ?? '')];
+        return ['status' => $status, 'html' => substr($resp, $tamCab), 'local' => trim($m[1] ?? ''), 'cab' => $cab];
     }
 
     /** Login como no browser: lê o CSRF do formulário; se a conta tiver 2FA, envia $codigo2fa no 2.º passo. */

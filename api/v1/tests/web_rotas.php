@@ -1198,11 +1198,40 @@ function teste_cancelar_email(): void {
     ok(estadoMarcacao($pdo, $id2) === 'confirmada' && str_contains($r['html'], 'Contacta a barbearia'), 'a menos de 24 h não cancela e manda contactar', $r);
 }
 
+/* ===================== Cabeçalhos de segurança ===================== */
+function teste_cabecalhos(): void {
+    global $BASE;
+    $tem = fn(array $r, string $nome, string $valor): bool =>
+        preg_match('/^' . preg_quote($nome, '/') . ':(.*)$/mi', $r['cab'], $m) === 1 && str_contains($m[1], $valor);
+
+    $gestor = new Sessao($BASE);
+    $gestor->login(TESTE_GESTOR);
+    $s = new Sessao($BASE);
+    foreach ([
+        'site' => $s->get('index.php?slug=rlbarber'), 'marcar' => $s->get('index.php?m=marcar&slug=rlbarber'),
+        'página não encontrada' => $s->get('index.php?slug=nao-existe'), 'login' => $s->get('gestao/login.php'),
+        'recuperar' => $s->get('gestao/recuperar.php'), 'ativar' => $s->get('gestao/ativar.php'),
+        'gestão' => $gestor->get('gestao/index.php'),
+    ] as $nome => $r) {
+        ok($tem($r, 'X-Frame-Options', 'DENY') && $tem($r, 'Content-Security-Policy', "frame-ancestors 'none'"), "$nome: não pode ser aberta dentro de outro site", $r);
+        ok($tem($r, 'X-Content-Type-Options', 'nosniff') && $tem($r, 'Referrer-Policy', 'strict-origin-when-cross-origin')
+            && $tem($r, 'Permissions-Policy', 'camera=()'), "$nome: nosniff, Referrer-Policy e Permissions-Policy", $r);
+        ok($tem($r, 'Content-Security-Policy', "default-src 'self'") && $tem($r, 'Content-Security-Policy', "object-src 'none'"), "$nome: só carrega recursos permitidos", $r);
+        ok(stripos($r['cab'], 'X-Powered-By') === false, "$nome: não mostra a versão do PHP", $r);
+    }
+    foreach (['barbearias/rlbarber', 'nao/existe'] as $rota) {
+        $r = $s->get('api/v1/index.php?r=' . $rota);
+        ok($tem($r, 'X-Content-Type-Options', 'nosniff') && $tem($r, 'Content-Security-Policy', "default-src 'none'")
+            && stripos($r['cab'], 'X-Powered-By') === false, "API $rota: cabeçalhos de segurança", $r);
+        ok($tem($r, 'Access-Control-Allow-Origin', '*') && $tem($r, 'Content-Type', 'application/json'), "API $rota: mantém o CORS e o JSON", $r);
+    }
+}
+
 /* ===================== Execução ===================== */
 try {
     criarUtilizadoresTeste($pdo);
     foreach (['teste_modular_helpers', 'teste_gestao_base', 'teste_agenda_perfil', 'teste_modulos_gestor',
-              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_barbeiros_2fa', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email'] as $t) {
+              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_barbeiros_2fa', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email', 'teste_cabecalhos'] as $t) {
         if (function_exists($t)) { echo "--- $t\n"; $t(); }
     }
 } finally {

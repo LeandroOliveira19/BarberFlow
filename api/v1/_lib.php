@@ -3,9 +3,12 @@ declare(strict_types=1);
 
 // #API #JSON: utilitários da API; todas as respostas saem em JSON por responder() e erro().
 
+require_once __DIR__ . '/../../config/cabecalhos.php';
+
 $GLOBALS['API_RESPONDIDO'] = false;
 
 function cabecalhosApi(): void {
+    enviarCabecalhosSeguranca(CSP_API);
     header('Content-Type: application/json; charset=utf-8');
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
