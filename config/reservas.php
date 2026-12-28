@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/marcacoes.php';
 require_once __DIR__ . '/mailer_codigo.php';
+require_once __DIR__ . '/limites.php';
 
 final class ReservaErro extends RuntimeException {
     public function __construct(
@@ -92,10 +93,17 @@ function normalizarParaNome(string $paraNome, string $nomeCliente): ?string {
     return $p;
 }
 
+/** #LIMITE: erro 429 quando há demasiados pedidos de código para este email ou deste IP. */
+function exigirLimitePedidos(PDO $pdo, string $email): void {
+    $espera = limitePedidosCodigo($pdo, $email);
+    if ($espera !== null) throw new ReservaErro(429, 'demasiados_pedidos', mensagemLimitePedidos($espera));
+}
+
 /** Cria a marcação e envia o código por email. */
 function criarMarcacao(PDO $pdo, array $barbearia, array $dados): array {
     $bid = (int)$barbearia['id'];
     $v   = validarDadosMarcacao($pdo, $bid, $dados);
+    exigirLimitePedidos($pdo, (string)$v['email']);
     $cfg = configBarbearia($pdo, $bid);
     $verificar = VERIFICAR_MARCACOES;
     $codigo    = $verificar ? gerarCodigo() : null;
@@ -294,6 +302,7 @@ function reenviarCodigo(PDO $pdo, array $m): array {
     if (!filter_var((string)$m['email'], FILTER_VALIDATE_EMAIL)) {
         throw new ReservaErro(422, 'sem_email', 'Não temos um email válido para esta marcação.');
     }
+    exigirLimitePedidos($pdo, (string)$m['email']);
 
     $novo   = gerarCodigo();
     $expira = (new DateTime())->modify('+' . CODIGO_VALIDADE_MIN . ' minutes')->format('Y-m-d H:i:s');

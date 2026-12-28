@@ -2,6 +2,7 @@
 declare(strict_types=1);
 // #CODIGO: confirmar a marcação com o código (POST verificar ou reenviar).
 if (count(get_included_files()) === 1) { header('Location: ../../index.php'); exit; }
+require_once __DIR__ . '/../../config/limites.php';
 
 /* O contexto vem da sessão (criado pelo módulo marcar); o ID da marcação nunca anda no URL. */
 $ctx = $_SESSION['verificar'] ?? null;
@@ -109,6 +110,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $m['estado'] === 'pendente_verifica
                 $erro = 'Já pediste o número máximo de reenvios. Contacta a barbearia.';
             } elseif (!filter_var((string)$m['email'], FILTER_VALIDATE_EMAIL)) {
                 $erro = 'Não temos um email válido para esta marcação.';
+            } elseif (($espera = limitePedidosCodigo($pdo, (string)$m['email'])) !== null) {
+                $erro = mensagemLimitePedidos($espera);
             } else {
                 $novo   = gerarCodigo();
                 $expira = (new DateTime())->modify('+' . CODIGO_VALIDADE_MIN . ' minutes')->format('Y-m-d H:i:s');

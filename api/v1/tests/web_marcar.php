@@ -48,6 +48,15 @@ try {
     [$st1] = marcarNoSite($sv, $bb, (string)$data, $horas[0], $tel);
     $ok($st1 === 302, '1.ª marcação no site redireciona para verificar.php');
 
+    // Reenviar o código também conta para o limite de pedidos por email
+    require_once __DIR__ . '/../../../config/db.php';
+    require_once __DIR__ . '/../../../config/limites.php';
+    for ($i = 0; $i < 8; $i++) limitePedidosCodigo($pdo, 'site@example.com', '203.0.113.9');
+    preg_match('/name="csrf" value="([0-9a-f]+)"/', http("$BASE/index.php?m=verificar&slug=rlbarber"), $mc);
+    $htmlR = http("$BASE/index.php?m=verificar&slug=rlbarber", ['csrf' => $mc[1] ?? '', 'acao' => 'reenviar']);
+    $ok(str_contains($htmlR, 'Demasiados pedidos'), 'reenviar no site acima do limite é recusado');
+    $pdo->exec("DELETE FROM tentativas_login WHERE email LIKE 'marcar:%'");
+
     @unlink($jar); $jar = tempnam(sys_get_temp_dir(), 'cj');   // sessão nova, como outro separador
     [$st2, $html2] = marcarNoSite($sv, $bb, (string)$data, $horas[1], $tel);
     $ok($st2 === 200 && str_contains($html2, 'Já tens uma marcação para este dia'), '2.ª marcação no mesmo dia é recusada com a mensagem');
@@ -75,8 +84,15 @@ try {
     $q = $pdo->prepare("SELECT COUNT(*) FROM marcacoes m JOIN clientes c ON c.id = m.cliente_id WHERE c.telemovel = ?");
     $q->execute([$tel]);
     $ok((int)$q->fetchColumn() === 2, 'CSRF errado não cria marcação');
+
+    // Demasiados pedidos com o mesmo email: o site também recusa e mostra a mensagem
+    $pdo->exec("DELETE FROM tentativas_login WHERE email LIKE 'marcar:%'");
+    for ($i = 0; $i < 8; $i++) marcarNoSite($sv, $bb, (string)$data, $horas[0], $tel);   // horário ocupado: conta e não cria
+    [$st6, $html6] = marcarNoSite($sv, $bb, (string)$data, $horas[0], $tel);
+    $ok($st6 === 200 && str_contains($html6, 'Demasiados pedidos'), '9.º pedido com o mesmo email é recusado no site');
 } finally {
     require_once __DIR__ . '/../../../config/db.php';
+    $pdo->exec("DELETE FROM tentativas_login WHERE email LIKE 'marcar:%'");
     $pdo->prepare("DELETE v FROM verificacoes v JOIN marcacoes m ON m.id = v.marcacao_id JOIN clientes c ON c.id = m.cliente_id WHERE c.barbearia_id = 1 AND c.telemovel = ?")->execute([$tel]);
     $pdo->prepare("DELETE m FROM marcacoes m JOIN clientes c ON c.id = m.cliente_id WHERE c.barbearia_id = 1 AND c.telemovel = ?")->execute([$tel]);
     $pdo->prepare("DELETE FROM clientes WHERE barbearia_id = 1 AND telemovel = ?")->execute([$tel]);

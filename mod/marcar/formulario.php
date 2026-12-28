@@ -91,6 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         elseif (VERIFICAR_MARCACOES && !filter_var($email, FILTER_VALIDATE_EMAIL)) $erro = 'Indica um email válido: enviamos-te aí o código de confirmação.';
         elseif ($email !== '' && (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 150)) $erro = 'O email indicado não é válido.';
         elseif (mb_strlen($notas) > 300)                          $erro = 'As notas podem ter no máximo 300 caracteres.';
+        elseif (($espera = limitePedidosCodigo($pdo, $email)) !== null) $erro = mensagemLimitePedidos($espera);
         else {
             $duracao   = (int)$sv['duracao_minutos'];
             $verificar = VERIFICAR_MARCACOES;

@@ -51,6 +51,7 @@ config/              Configuração e bibliotecas próprias:
                        db.php · credenciais.php (fora do git) · modular.php (rotas, CSRF, flash)
                        sessao.php (sessão segura) · contas.php (login, códigos, convites) · senhas.php (regras e gravação da senha)
                        jwt.php · totp.php (2FA) · reservas.php · marcacoes.php · mailer_*.php
+                       limites.php (pedidos de código)
 assets/js/qrcode.js  Biblioteca só de desenho do QR code do 2FA (MIT)
 sql/                 Migrações da BD (correr por ordem de data) e utilizadores de teste
 docs/                Manual, relatório e base de dados
@@ -69,6 +70,7 @@ Cada ficheiro começa com um comentário curto com palavras-chave. Para ir diret
 | `#API`, `#JSON`, `#JWT` | API da app: cada rota tem `#API GET …` ou `#API POST …` por cima do handler |
 | `#GESTAO`, `#PERMISSOES`, `#CSRF`, `#MODULAR` | entrada da gestão, perfis, proteção dos formulários e módulos `?m=&a=` |
 | `#LOGIN`, `#LOGOUT`, `#SESSAO`, `#2FA`, `#SENHA`, `#CONVITE` | contas da gestão e segurança |
+| `#LIMITE` | limite de pedidos de código |
 | `#AGENDA`, `#BARBEIROS`, `#SERVICOS`, `#STOCK`, `#PEDIDOS`, `#BANCADAS`, `#FORNECEDORES`, `#DEFINICOES`, `#PERFIL`, `#DASHBOARD` | módulos da gestão |
 | `#EMAIL`, `#LEMBRETE`, `#REVIEWS`, `#UPLOAD`, `#HTTPS` | emails, lembretes, reviews do Google, imagens e certificados |
 | `#BD`, `#VALIDACAO`, `#CONFIG`, `#TESTES`, `#ANTIGO` | classes da BD, validação, configuração, testes e páginas antigas |
@@ -164,6 +166,7 @@ pedido ──► index.php ──► 1. sessão / barbearia válida?   (não →
 | Senhas | bcrypt; regra de 8+ caracteres com letras e números; mudar ou recuperar com código por email (máx. 3 códigos em 15 min); ao mudar a senha, as outras sessões caem |
 | Login | **2FA (TOTP)** opcional (cada código só serve uma vez); limite de tentativas; sessão regenerada; conta desativada perde a sessão |
 | Cookies | `HttpOnly` + `SameSite=Lax` + `use_strict_mode` |
+| Pedidos de código | Marcar e reenviar: no máximo 8 por email e 30 por IP por hora, no site e na API (429 `demasiados_pedidos`) |
 | Convites de barbeiros | Link de uso único, 48 h; só o hash fica na BD |
 | App | Tokens **JWT HS256** |
 | Cancelar pelo email | Link com HMAC-SHA256 do id e do cliente; o POST pede CSRF e respeita o prazo da barbearia |

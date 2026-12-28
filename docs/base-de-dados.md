@@ -181,7 +181,7 @@ erDiagram
 | `pedidos_reposicao` | Barbeiro pede material; gestor aprova, entrega ou rejeita | |
 | `movimentos_stock` | Auditoria das entradas, transferências e perdas | |
 | `codigos_seguranca` | Códigos de 6 dígitos para **mudar** ou **recuperar** a senha | Só o hash; 15 min; 5 tentativas; uso único |
-| `tentativas_login` | Logins falhados por email e IP | Bloqueia depois de 5 falhas por email ou 20 por IP em 15 min; limpa-se ao fim de 1 dia |
+| `tentativas_login` | Logins falhados por email e IP; pedidos de código de marcação (chaves `marcar:` e `m:`, em sha256) | Bloqueia depois de 5 falhas por email ou 20 por IP em 15 min; nas marcações, 8 pedidos por email ou 30 por IP por hora; limpa-se ao fim de 1 dia |
 
 ## Vista `vw_agenda`
 

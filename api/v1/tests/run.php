@@ -157,7 +157,13 @@ function slotsEspacados(array $slots, int $minutos): array {
     return $res;
 }
 
+/** Esquece os pedidos de código já contados: os outros testes criam muitas marcações com o mesmo email e IP. */
+function limparPedidosCodigo(): void {
+    bdTeste()->exec("DELETE FROM tentativas_login WHERE email LIKE 'marcar:%'");
+}
+
 function novaMarcacao(string $hora, string $telemovel, ?string $email = EMAIL_TESTE, array $extra = []): array {
+    limparPedidosCodigo();
     $s = $GLOBALS['slot_teste'];
     return pedido('POST', 'barbearias/rlbarber/marcacoes', $extra + [
         'servico_id' => $s['servico_id'], 'barbeiro_id' => $s['barbeiro_id'], 'data' => $s['data'],
@@ -532,10 +538,64 @@ function teste_listar_leitura(): void {
     verifica($r['status'] === 200 && $r['json'] === [], 'sem tokens → [] 200', $r);
 }
 
+/* ===================== Limite de pedidos de código (por email e por IP) ===================== */
+function teste_limite_pedidos(): void {
+    if (empty($GLOBALS['horas_teste'])) { verifica(false, 'horários para o teste do limite'); return; }
+    limparPedidosCodigo();
+    $s = $GLOBALS['slot_teste'];
+    // Horário já ocupado: o pedido é válido e conta para o limite, mas não cria marcações
+    $pede = fn(string $email) => pedido('POST', 'barbearias/rlbarber/marcacoes', [
+        'servico_id' => $s['servico_id'], 'barbeiro_id' => $s['barbeiro_id'], 'data' => $s['data'], 'hora' => $GLOBALS['horas_teste'][1],
+        'nome' => 'Teste API', 'telemovel' => $GLOBALS['tel_outro'], 'email' => $email,
+    ]);
+    $estados = [];
+    for ($i = 0; $i < 8; $i++) $estados[] = $pede('limite@example.com')['status'];
+    verifica(!in_array(429, $estados, true), 'os primeiros 8 pedidos com o mesmo email não são travados');
+    $r = $pede('LIMITE@example.com');
+    verifica($r['status'] === 429 && ($r['json']['erro']['codigo'] ?? '') === 'demasiados_pedidos', '9.º pedido com o mesmo email (em maiúsculas) 429', $r);
+    verifica(str_contains((string)($r['json']['erro']['mensagem'] ?? ''), 'minuto'), 'a mensagem diz quanto falta', $r);
+    $r = $pede('outro.limite@example.com');
+    verifica($r['status'] !== 429, 'outro email continua a poder pedir', $r);
+
+    // Função usada também pelo site: limite por IP, com emails sempre diferentes
+    $f = __DIR__ . '/../../../config/limites.php';
+    if (!is_file($f)) { verifica(false, 'config/limites.php existe'); return; }
+    require_once $f;
+    limparPedidosCodigo();
+    $livres = 0;
+    for ($i = 0; $i < 30; $i++) if (limitePedidosCodigo(bdTeste(), "ip$i@example.com", '203.0.113.7') === null) $livres++;
+    verifica($livres === 30, '30 pedidos do mesmo IP são aceites');
+    $espera = limitePedidosCodigo(bdTeste(), 'ip31@example.com', '203.0.113.7');
+    verifica(is_int($espera) && $espera >= 1 && $espera <= 60, '31.º pedido do mesmo IP é recusado');
+    verifica(limitePedidosCodigo(bdTeste(), 'ip31@example.com', '203.0.113.8') === null, 'outro IP continua a poder pedir');
+    // Os pedidos de marcação não podem bloquear o login da gestão no mesmo IP (ex.: Wi-Fi da barbearia)
+    require_once __DIR__ . '/../../../config/contas.php';
+    verifica(tentativasExcedidas(bdTeste(), 'gestor.limite@example.com', '203.0.113.7') === null, 'o limite das marcações não bloqueia o login');
+    // IPv6: a mesma rede /64 conta como um só
+    limparPedidosCodigo();
+    for ($i = 0; $i < 30; $i++) limitePedidosCodigo(bdTeste(), "v6$i@example.com", "2001:db8::$i");
+    verifica(limitePedidosCodigo(bdTeste(), 'v6x@example.com', '2001:db8::ffff') !== null, 'IPv6 da mesma rede /64 partilha o limite');
+    // A janela é de uma hora
+    bdTeste()->exec("UPDATE tentativas_login SET criado_em = NOW() - INTERVAL 61 MINUTE WHERE email LIKE 'marcar:%'");
+    verifica(limitePedidosCodigo(bdTeste(), 'v6x@example.com', '2001:db8::ffff') === null, 'uma hora depois volta a poder pedir');
+
+    // O reenvio também manda um email: conta para o mesmo limite
+    limparPedidosCodigo();
+    $dias = outrosDiasComSlot(4);
+    $GLOBALS['tel_limite'] = '9150001' . random_int(10, 99);
+    $r = novaMarcacao($dias[3][1] ?? '', $GLOBALS['tel_limite'], 'reenvio@example.com', ['data' => $dias[3][0] ?? '']);
+    verifica($r['status'] === 201, 'marcação para testar o reenvio 201', $r);
+    guardarPendente($r);
+    for ($i = 0; $i < 7; $i++) limitePedidosCodigo(bdTeste(), 'reenvio@example.com', '203.0.113.9');
+    $r = acao((int)($r['json']['marcacao_id'] ?? 0), 'reenviar');
+    verifica($r['status'] === 429 && ($r['json']['erro']['codigo'] ?? '') === 'demasiados_pedidos', 'reenviar acima do limite 429', $r);
+}
+
 /** Apaga tudo o que os testes criaram (só em local: usa a BD diretamente). */
 function limpar_dados_teste(): void {
+    limparPedidosCodigo();
     if (!empty($GLOBALS['antecedencia_mexida'])) antecedenciaTeste(null);
-    $tels = array_filter([$GLOBALS['tel_digitos'] ?? null, $GLOBALS['tel_outro'] ?? null, $GLOBALS['tel_alt'] ?? null]);
+    $tels = array_filter([$GLOBALS['tel_digitos'] ?? null, $GLOBALS['tel_outro'] ?? null, $GLOBALS['tel_alt'] ?? null, $GLOBALS['tel_limite'] ?? null]);
     if (!$tels) return;
     require __DIR__ . '/../../../config/db.php';
     $marcas = implode(',', array_fill(0, count($tels), '?'));
@@ -620,7 +680,7 @@ function teste_sempre_json(): void {
 
 /* ===================== Execução ===================== */
 $leitura = ['teste_jwt', 'teste_segredo', 'teste_politica_codigo','teste_barbearia','teste_catalogo', 'teste_disponibilidade', 'teste_sempre_json'];
-$escrita = ['teste_criar_marcacao', 'teste_verificar', 'teste_listar', 'teste_alterar'];
+$escrita = ['teste_criar_marcacao', 'teste_verificar', 'teste_listar', 'teste_alterar', 'teste_limite_pedidos'];
 
 foreach ($leitura as $t) { if (function_exists($t)) { echo "--- $t\n"; $t(); } }
 if ($SO_LEITURA) {
