@@ -79,7 +79,8 @@ if (count(get_included_files()) === 1) { header('Location: ../../index.php'); ex
                             $msg = 'Material transferido para a bancada com sucesso.';
                         } catch (Exception $e) {
                             $pdo->rollBack();
-                            $erro = 'Erro ao transferir o material: ' . $e->getMessage();
+                            error_log('[stock/transferir] ' . $e->getMessage());
+                            $erro = 'Erro ao transferir o material. Tenta de novo.';
                         }
                     }
                 }

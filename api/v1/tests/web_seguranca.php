@@ -113,6 +113,13 @@ if (!is_file("$raiz/config/endereco.php")) {
     ok(linkAtivacao('abc', ['url_site' => 'https://rlbarber.pt']) === 'https://rlbarber.pt/gestao/ativar.php?t=abc', 'Host falso não muda o link do convite');
 }
 
+// O erro técnico (SQL, tabelas) vai para o log, nunca para o ecrã da gestão
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$raiz/gestao", FilesystemIterator::SKIP_DOTS)) as $f) {
+    $codigo = $f->getExtension() === 'php' ? (string)file_get_contents($f->getPathname()) : '';
+    if (!str_contains($codigo, 'getMessage()')) continue;
+    ok(!preg_match('/(\$(erro|msg)\s*=|echo|flash\().*getMessage\(\)/', $codigo), $f->getFilename() . ' (' . basename($f->getPath()) . ') não mostra o erro técnico');
+}
+
 // Ícone de cada serviço no site (as mesmas regras da app)
 if (!is_file("$raiz/config/servicos_icones.php")) {
     ok(false, 'config/servicos_icones.php existe');

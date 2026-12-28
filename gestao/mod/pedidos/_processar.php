@@ -49,7 +49,8 @@ if (count(get_included_files()) === 1) { header('Location: ../../index.php'); ex
                         $msg = 'Pedido aprovado e material transferido para a bancada.';
                     } catch (Exception $e) {
                         $pdo->rollBack();
-                        $erro = 'Erro ao aprovar o pedido: ' . $e->getMessage();
+                        error_log('[pedidos/aprovar] ' . $e->getMessage());
+                        $erro = 'Erro ao aprovar o pedido. Tenta de novo.';
                     }
                 }
             }
