@@ -293,7 +293,7 @@ $ldJson = [
             <?php foreach ($equipa as $b): 
                 $foto = $b['foto_url'] ?? '';
                 if ($foto && !str_starts_with($foto, 'http')) {
-                    $foto = '../' . ltrim($foto, '/'); 
+                    $foto = ltrim($foto, './'); // caminho a partir do index.php da raiz
                 }
             ?>
                 <div class="membro">

@@ -360,7 +360,7 @@ $iconMail  = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M
                     <?php 
                     $foto = $b['foto_url'] ?? '';
                     if ($foto && !str_starts_with($foto, 'http')) {
-                        $foto = '../' . ltrim($foto, '/'); 
+                        $foto = ltrim($foto, './'); // caminho a partir do index.php da raiz
                     }
                     ?>
                     <?php if ($foto): ?>

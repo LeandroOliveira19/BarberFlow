@@ -1228,6 +1228,30 @@ function teste_cabecalhos(): void {
     }
 }
 
+/* ===================== Fotos da equipa no site ===================== */
+function teste_fotos_equipa(): void {
+    global $BASE, $pdo;
+    $layout = $pdo->query("SELECT valor FROM configuracoes WHERE barbearia_id = 1 AND chave = 'tema_layout'")->fetchColumn();
+    $GLOBALS['LIMPEZA'][] = "UPDATE configuracoes SET valor = " . $pdo->quote((string)$layout) . " WHERE barbearia_id = 1 AND chave = 'tema_layout'";
+    $foto = $pdo->prepare("UPDATE utilizadores SET foto_url = ? WHERE email = '" . TESTE_BARBEIRO . "' AND barbearia_id = 1");
+    $s = new Sessao($BASE);
+    $casos = [
+        'uploads/barbeiros/teste_foto.jpg'    => 'uploads/barbeiros/teste_foto.jpg',
+        '../uploads/barbeiros/teste_foto.jpg' => 'uploads/barbeiros/teste_foto.jpg',
+        'https://example.com/teste_foto.jpg'  => 'https://example.com/teste_foto.jpg',
+    ];
+    foreach (['classico' => 'avatar-img', 'minimalista' => 'class="foto"'] as $tema => $marca) {
+        $pdo->prepare("UPDATE configuracoes SET valor = ? WHERE barbearia_id = 1 AND chave = 'tema_layout'")->execute([$tema]);
+        foreach ($casos as $guardada => $esperada) {
+            $foto->execute([$guardada]);
+            $r = $s->get('index.php?slug=rlbarber');
+            ok(str_contains($r['html'], $marca) && str_contains($r['html'], 'src="' . $esperada . '"') && semErrosPhp($r['html']), "tema $tema: a foto $guardada aponta para $esperada", $r);
+        }
+    }
+    $foto->execute([null]);
+    $pdo->prepare("UPDATE configuracoes SET valor = ? WHERE barbearia_id = 1 AND chave = 'tema_layout'")->execute([$layout]);
+}
+
 /* ===================== Testes só na linha de comandos ===================== */
 function teste_testes_so_cli(): void {
     global $BASE;
@@ -1245,7 +1269,7 @@ function teste_testes_so_cli(): void {
 try {
     criarUtilizadoresTeste($pdo);
     foreach (['teste_modular_helpers', 'teste_gestao_base', 'teste_agenda_perfil', 'teste_modulos_gestor',
-              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_barbeiros_2fa', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email', 'teste_cabecalhos', 'teste_testes_so_cli'] as $t) {
+              'teste_stock_pedidos', 'teste_publico', 'teste_pesquisa_agenda', 'teste_login_seguro', 'teste_2fa_perfil', 'teste_senha_com_codigo', 'teste_convite_barbeiro', 'teste_barbeiros_2fa', 'teste_revisao_seguranca', 'teste_auditoria_privilegios', 'teste_cookie_sessao', 'teste_visual', 'teste_gestao_v2', 'teste_definicoes_perfil', 'teste_imagens_site', 'teste_reforcos_seguranca', 'teste_cancelar_email', 'teste_cabecalhos', 'teste_fotos_equipa', 'teste_testes_so_cli'] as $t) {
         if (function_exists($t)) { echo "--- $t\n"; $t(); }
     }
 } finally {
