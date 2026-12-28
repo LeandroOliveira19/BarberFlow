@@ -68,6 +68,9 @@ Ver **[base-de-dados.md](base-de-dados.md)**: diagrama ER, explicação de cada 
 | **2FA com app autenticadora (TOTP, RFC 6238)**, opcional, ativado no Perfil com QR code | `config/totp.php` (feito à mão), `gestao/mod/perfil/ativar_dois_fatores.php`, `gestao/login.php` |
 | **OTP por email:** confirmação de marcações; mudar e recuperar a senha | `config/reservas.php`, `config/contas.php`, tabela `codigos_seguranca` |
 | **Limite de tentativas** de login | `config/contas.php`, tabela `tentativas_login` |
+| **Limite de pedidos de código** ao marcar e reenviar: 8 por email e 30 por IP por hora, no site e na API (429) | `config/limites.php`, tabela `tentativas_login` |
+| **Cabeçalhos HTTP:** `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` e `Permissions-Policy` em todas as páginas e na API | `config/cabecalhos.php` |
+| **Testes só na linha de comandos:** pelo browser respondem 404 | `api/v1/tests/` |
 | **Vista SQL** `vw_agenda` | `sql/2026-11-13_seguranca_contas.sql`, `gestao/mod/agenda/listar.php` |
 | **Senhas e códigos só com hash** (bcrypt, sha256 nos convites) | `utilizadores`, `codigos_seguranca`, `verificacoes` |
 | **Prepared statements** (PDO) | `config/db.php` e todas as consultas |
@@ -76,6 +79,20 @@ Ver **[base-de-dados.md](base-de-dados.md)**: diagrama ER, explicação de cada 
 | **Cookies:** sessão e `bf_email` com `HttpOnly` e `SameSite=Lax` (`Secure` em HTTPS) | `config/contas.php` |
 
 **Biblioteca externa:** `assets/js/qrcode.js` (qrcode-generator, MIT) serve só para desenhar o QR code do 2FA no browser. Não é um framework e está guardada no projeto, sem CDN. A chave também aparece em texto.
+
+### Revisão e testes de segurança (27 e 28/12)
+
+Revi o código do site, da gestão e da API e testei a API no servidor local, a tentar contornar as regras: tokens falsos, marcações de outros clientes, texto malicioso e muitos pedidos seguidos. Não encontrei injeção de SQL, XSS, tokens que se pudessem falsificar nem acesso a marcações de outras pessoas.
+
+| Problema encontrado | Correção |
+|---|---|
+| 25 pedidos de marcação seguidos foram todos aceites (emails em massa e horários ocupados) | Limite por email e por IP |
+| Faltavam cabeçalhos de segurança HTTP e a versão do PHP era visível | Cabeçalhos em todas as páginas e na API; versão escondida |
+| A pasta de testes estava publicada no servidor da UA | Apagada do servidor; os testes recusam abrir pelo browser |
+
+No servidor da UA confirmei os cabeçalhos e o limite por email, no site e na API. O limite por IP foi testado só no servidor local.
+
+**Riscos conhecidos:** o telemóvel identifica o cliente sem senha (a marcação é confirmada com um código por email); a API permite perceber se o número de uma marcação existe; os tokens das marcações não têm validade; o HSTS não está ativo porque o servidor da UA é partilhado com outros grupos.
 
 ## 5. Tecnologias base
 
@@ -124,10 +141,10 @@ Correm com o servidor local ligado (`php -S 127.0.0.1:8080 -t C:\xampp\htdocs`).
 | Comando | O que testa |
 |---|---|
 | `php api/v1/tests/run.php` | API: marcações, códigos, JWT, cancelar e remarcar, concorrência. Com `--so-leitura` corre contra a UA |
-| `php api/v1/tests/web_rotas.php` | Gestão e site: rotas, perfis, CSRF, login, 2FA, senhas, convites, pesquisa |
+| `php api/v1/tests/web_rotas.php` | Gestão e site: rotas, perfis, CSRF, login, 2FA, senhas, convites, pesquisa, cabeçalhos de segurança |
 | `php api/v1/tests/web_seguranca.php` | TOTP e base32 com os vetores oficiais do RFC 6238 |
 | `php api/v1/tests/web_objects.php` | Classes de `objects/` |
-| `php api/v1/tests/web_marcar.php` | Formulário de marcação do site |
+| `php api/v1/tests/web_marcar.php` | Formulário de marcação do site e limite de pedidos |
 
 ## 9. Instalação
 
