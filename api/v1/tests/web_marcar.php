@@ -20,13 +20,13 @@ function http(string $url, ?array $post = null): string {
 }
 
 /** Abre o passo 2 do formulário (para obter o CSRF) e submete uma marcação. */
-function marcarNoSite(int $sv, int $bb, string $data, string $hora, string $tel, string $paraNome = ''): array {
+function marcarNoSite(int $sv, int $bb, string $data, string $hora, string $tel, string $paraNome = '', string $email = 'site@example.com'): array {
     global $BASE;
     $pagina = http("$BASE/index.php?m=marcar&slug=rlbarber&servico=$sv&barbeiro=$bb&data=$data");
     preg_match('/name="csrf" value="([0-9a-f]+)"/', $pagina, $m);
     $html = http("$BASE/index.php?m=marcar&slug=rlbarber", [
         'csrf' => $m[1] ?? '', 'slug' => 'rlbarber', 'servico' => $sv, 'barbeiro' => $bb, 'data' => $data, 'hora' => $hora,
-        'nome' => 'Teste Site', 'telemovel' => $tel, 'email' => 'site@example.com', 'para_nome' => $paraNome,
+        'nome' => 'Teste Site', 'telemovel' => $tel, 'email' => $email, 'para_nome' => $paraNome,
     ]);
     return [$GLOBALS['ULTIMO_STATUS'], $html];
 }
@@ -64,12 +64,30 @@ try {
 
     // O pai marca para o filho no mesmo dia, com o mesmo telemóvel → aceite e guardado em para_nome
     @unlink($jar); $jar = tempnam(sys_get_temp_dir(), 'cj');
-    [$st3] = marcarNoSite($sv, $bb, (string)$data, $horas[1], $tel, 'Tiago');
+    [$st3] = marcarNoSite($sv, $bb, (string)$data, $horas[1], $tel, 'Tiago', 'novo@example.com');
     $ok($st3 === 302, 'marcação para outra pessoa no mesmo dia é aceite');
     require_once __DIR__ . '/../../../config/db.php';
     $q = $pdo->prepare("SELECT COUNT(*) FROM marcacoes m JOIN clientes c ON c.id = m.cliente_id WHERE c.telemovel = ? AND m.para_nome = 'Tiago'");
     $q->execute([$tel]);
     $ok((int)$q->fetchColumn() === 1, 'para_nome guardado na marcação');
+
+    // O telemóvel já existe com outro email: os emails desta marcação vão para o que foi escrito agora
+    require_once __DIR__ . '/../../../config/reservas.php';
+    require_once __DIR__ . '/../../../config/emails_marcacao.php';
+    $q = $pdo->prepare("SELECT m.id, m.para_nome, c.email FROM marcacoes m JOIN clientes c ON c.id = m.cliente_id WHERE c.telemovel = ? ORDER BY m.id");
+    $q->execute([$tel]);
+    [$antiga, $nova] = $q->fetchAll(PDO::FETCH_ASSOC);
+    $ok(dadosEmailMarcacao($pdo, (int)$nova['id'])['email'] === 'novo@example.com', 'confirmação e lembrete vão para o email desta marcação');
+    $ok(carregarMarcacaoPorId($pdo, (int)$nova['id'])['email'] === 'novo@example.com', 'reenviar pela API usa o email desta marcação');
+    $ok(dadosEmailMarcacao($pdo, (int)$antiga['id'])['email'] === 'site@example.com', 'a marcação anterior mantém o email dela');
+    $ok($nova['email'] === 'site@example.com', 'o email guardado na ficha do cliente não muda');
+    preg_match('/name="csrf" value="([0-9a-f]+)"/', http("$BASE/index.php?m=verificar&slug=rlbarber"), $mc);
+    http("$BASE/index.php?m=verificar&slug=rlbarber", ['csrf' => $mc[1] ?? '', 'acao' => 'reenviar']);
+    $q = $pdo->prepare("SELECT GROUP_CONCAT(destino ORDER BY id) FROM verificacoes WHERE marcacao_id = ?");
+    $q->execute([(int)$nova['id']]);
+    $ok($q->fetchColumn() === 'novo@example.com,novo@example.com', 'reenviar no site usa o email desta marcação');
+    $pdo->prepare("DELETE FROM verificacoes WHERE marcacao_id = ?")->execute([(int)$antiga['id']]);
+    $ok(dadosEmailMarcacao($pdo, (int)$antiga['id'])['email'] === 'site@example.com', 'sem registo do código, usa o email da ficha do cliente');
     $pagina = http("$BASE/index.php?m=marcar&slug=rlbarber&servico=$sv&barbeiro=$bb&data=$data");
     $ok(str_contains($pagina, 'name="para_nome"'), 'formulário tem o campo "Para quem é a marcação?"');
 

@@ -36,7 +36,7 @@ function linkCancelar(string $slug, int $id, int $clienteId, ?array $cred = null
 /** Dados de uma marcação para o email (null se não existir). */
 function dadosEmailMarcacao(PDO $pdo, int $id): ?array {
     $st = $pdo->prepare(
-        "SELECT m.id, m.cliente_id, m.barbearia_id, m.inicio, m.estado, m.para_nome, c.email, c.nome AS cliente, c.telemovel,
+        "SELECT m.id, m.cliente_id, m.barbearia_id, m.inicio, m.estado, m.para_nome, " . SQL_EMAIL_MARCACAO . " AS email, c.nome AS cliente, c.telemovel,
                 s.nome AS servico, u.nome AS barbeiro, u.email AS barbeiro_email, b.nome AS barbearia, b.slug, b.morada
          FROM marcacoes m
          JOIN clientes c     ON c.id = m.cliente_id  AND c.barbearia_id = m.barbearia_id

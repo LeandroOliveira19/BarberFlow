@@ -30,7 +30,7 @@ if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
 function carregarMarcacao(PDO $pdo, int $id, int $bid): ?array {
     $st = $pdo->prepare(
         "SELECT m.id, m.estado, m.inicio, m.codigo_expira_em, m.tentativas_validacao, m.cliente_id,
-                c.email, s.nome AS servico_nome, u.nome AS barbeiro_nome
+                " . SQL_EMAIL_MARCACAO . " AS email, s.nome AS servico_nome, u.nome AS barbeiro_nome
          FROM marcacoes m
          JOIN clientes     c ON c.id = m.cliente_id  AND c.barbearia_id = m.barbearia_id
          JOIN servicos     s ON s.id = m.servico_id  AND s.barbearia_id = m.barbearia_id

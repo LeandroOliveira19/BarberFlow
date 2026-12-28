@@ -207,7 +207,7 @@ function criarMarcacao(PDO $pdo, array $barbearia, array $dados): array {
 /** Marcação com dados de apresentação; só de barbearias ativas. */
 function carregarMarcacaoPorId(PDO $pdo, int $id): ?array {
     $st = $pdo->prepare(
-        "SELECT m.id, m.barbearia_id, b.nome AS barbearia_nome, b.slug AS barbearia_slug, m.cliente_id, c.email,
+        "SELECT m.id, m.barbearia_id, b.nome AS barbearia_nome, b.slug AS barbearia_slug, m.cliente_id, " . SQL_EMAIL_MARCACAO . " AS email,
                 m.servico_id, m.barbeiro_id,
                 m.estado, m.inicio, m.fim, m.codigo_expira_em, m.tentativas_validacao,
                 s.nome AS servico_nome, u.nome AS barbeiro_nome, m.para_nome

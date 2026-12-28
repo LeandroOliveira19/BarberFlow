@@ -10,6 +10,13 @@ require_once __DIR__ . '/mailer.php';
 /* ---------- Definições de negócio ---------- */
 const VERIFICAR_MARCACOES         = true;   // true = o cliente confirma por código enviado por email
 const ENVIAR_EMAIL                = true;   // usa mail() do PHP; se o servidor não tiver SMTP, o envio falha
+
+/**
+ * SQL do email de uma marcação (m) do cliente (c): o que foi escrito ao marcar, guardado com o primeiro código.
+ * O da ficha do cliente pode ser antigo, porque a ficha é a mesma para o mesmo telemóvel.
+ */
+const SQL_EMAIL_MARCACAO = "COALESCE((SELECT NULLIF(v.destino, '') FROM verificacoes v
+    WHERE v.marcacao_id = m.id AND v.canal = 'email' ORDER BY v.id LIMIT 1), c.email)";
 const MOSTRAR_CODIGO_NO_ECRA      = false;  // ⚠ SÓ PARA DEMONSTRAÇÃO/DESENVOLVIMENTO. Em produção tem de ser false.
 const CODIGO_VALIDADE_MIN         = 15;     // minutos que o horário fica reservado à espera do código
 const MAX_TENTATIVAS_CODIGO       = 5;
