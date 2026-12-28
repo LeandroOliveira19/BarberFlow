@@ -163,16 +163,9 @@ Correm com o servidor local ligado (`php -S 127.0.0.1:8080 -t C:\xampp\htdocs`).
 
 ## 10. Utilizadores de teste
 
-Ficam na barbearia de demonstração **Navalha de Ouro**, para não darem acesso aos clientes reais da RL Barber (`sql/utilizadores_teste.sql`):
+As contas para a avaliação (gestor e barbeiro) foram entregues aos professores com o trabalho. Por segurança, não estão no repositório.
 
-| Perfil | Email | Senha |
-|---|---|---|
-| Gestor | `avaliacao.gestor@example.com` | `Avaliacao!2026` |
-| Barbeiro | `avaliacao.barbeiro@example.com` | `Barbeiro!2026` |
-
-`example.com` é um domínio reservado. Os códigos por email aparecem no ecrã no servidor da UA.
-
-Como estas senhas são públicas, alguém pode mudá-las ou ativar o 2FA nestas contas. Para as repor, basta voltar a correr `sql/utilizadores_teste.sql`.
+Para testar a app, serve um email `@example.com` (domínio reservado, que não recebe emails): no servidor da UA, o código aparece no ecrã da app.
 
 ## 11. Critérios de avaliação → onde está
 

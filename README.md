@@ -21,12 +21,7 @@ PHP 8 + MariaDB + HTML/CSS/JavaScript, **sem frameworks**.
 
 ## Contas de teste
 
-Na barbearia de demonstração **Navalha de Ouro**, sem clientes reais:
-
-| Perfil | Email | Senha |
-|---|---|---|
-| Gestor | `avaliacao.gestor@example.com` | `Avaliacao!2026` |
-| Barbeiro | `avaliacao.barbeiro@example.com` | `Barbeiro!2026` |
+As contas para a avaliação (gestor e barbeiro) foram entregues aos professores com o trabalho. Por segurança, não estão no repositório.
 
 Entrada da gestão: `…/projeto/projeto/gestao/login.php`.
 
@@ -85,7 +80,6 @@ Cada ficheiro começa com um comentário curto com palavras-chave. Para ir diret
      2. `2026-11-11_marcacoes_para_nome.sql`
      3. `2026-11-13_seguranca_contas.sql`
      4. `2026-11-30_lembretes_e_seguranca.sql`
-     4. opcional: `utilizadores_teste.sql`
 3. **Configuração** (pasta `config/`):
    - copia `db.example.php` para **`db.php`** (não precisa de edição);
    - copia `credenciais.example.php` para **`credenciais.php`** e preenche como na tabela abaixo.

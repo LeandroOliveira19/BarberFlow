@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?= campoCsrf() ?>
                 <div class="input-group">
                     <label for="email">Email</label>
-                    <input id="email" type="email" name="email" required placeholder="gestor@barberflow.pt" value="<?= htmlspecialchars($emailPreenchido) ?>">
+                    <input id="email" type="email" name="email" required placeholder="nome@exemplo.pt" value="<?= htmlspecialchars($emailPreenchido) ?>">
                 </div>
                 <div class="input-group">
                     <label for="password">Password</label>

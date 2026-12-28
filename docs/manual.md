@@ -118,14 +118,7 @@ O barbeiro **não** tem acesso a serviços, equipa, bancadas, fornecedores, pedi
 
 ## 4. Contas de teste (avaliação)
 
-Ficam na barbearia de demonstração **Navalha de Ouro**, que não tem clientes reais:
-
-| Perfil | Email | Senha |
-|---|---|---|
-| Gestor | `avaliacao.gestor@example.com` | `Avaliacao!2026` |
-| Barbeiro | `avaliacao.barbeiro@example.com` | `Barbeiro!2026` |
-
-Se alguém mudar estas senhas ou ligar o 2FA nestas contas, volta a correr `sql/utilizadores_teste.sql` para as repor.
+As contas para a avaliação (gestor e barbeiro) foram entregues aos professores com o trabalho. Por segurança, não estão no repositório.
 
 ---
 
