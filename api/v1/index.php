@@ -109,20 +109,28 @@ function h_reviews(PDO $pdo, array $p): never {
     ], array_filter((array)$itens, 'is_array'))));
 }
 
-/** Inteiro positivo de $_GET ou erro 400. */
-function paramInt(string $nome): int {
-    $v = $_GET[$nome] ?? null;
+/** Inteiro positivo dos parâmetros do pedido ou erro 400. */
+function paramInt(array $dados, string $nome): int {
+    $v = $dados[$nome] ?? null;
+    if (is_int($v)) $v = (string)$v;   // no JSON os números não vêm como texto
     if (!is_string($v) || !ctype_digit($v) || (int)$v <= 0) erro(400, 'parametros_invalidos', 'Pedido incompleto ou inválido.');
     return (int)$v;
 }
 
-// #API #MARCAR GET barbearias/{slug}/disponibilidade: horários livres de um barbeiro num dia.
+/** Parâmetros do pedido: do corpo JSON no POST, do URL no GET. */
+function parametros(): array {
+    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? corpoJson() : $_GET;
+}
+
+// #API #MARCAR GET ou POST barbearias/{slug}/disponibilidade: horários livres de um barbeiro num dia.
+// Com token (ao remarcar) usa-se o POST, para o token não ficar no URL.
 function h_disponibilidade(PDO $pdo, array $p): never {
     $b        = resolverBarbearia($pdo, $p[0]);
-    $servico  = paramInt('servico_id');
-    $barbeiro = paramInt('barbeiro_id');
-    $dataStr  = (string)($_GET['data'] ?? '');
-    if ($dataStr === '') erro(400, 'parametros_invalidos', 'Pedido incompleto ou inválido.');
+    $dados    = parametros();
+    $servico  = paramInt($dados, 'servico_id');
+    $barbeiro = paramInt($dados, 'barbeiro_id');
+    $dataStr  = $dados['data'] ?? '';
+    if (!is_string($dataStr) || $dataStr === '') erro(400, 'parametros_invalidos', 'Pedido incompleto ou inválido.');
 
     $s   = servicoDaBarbearia($pdo, $b['id'], $servico);
     barbeiroDaBarbearia($pdo, $b['id'], $barbeiro);
@@ -132,8 +140,9 @@ function h_disponibilidade(PDO $pdo, array $p): never {
     $cfg   = configBarbearia($pdo, $b['id']);
     // Ao remarcar, a app manda a marcação e o token dela: o horário atual dessa marcação não conta como ocupado
     $ignorar = 0;
-    $mid = $_GET['marcacao_id'] ?? null;
-    $tok = $_GET['token'] ?? null;
+    $mid = $dados['marcacao_id'] ?? null;
+    if (is_int($mid)) $mid = (string)$mid;
+    $tok = $dados['token'] ?? null;
     if (is_string($mid) && ctype_digit($mid) && is_string($tok)) {
         $m = carregarMarcacaoPorId($pdo, (int)$mid);
         if ($m && (int)$m['barbearia_id'] === (int)$b['id'] && tokenMarcacaoValido($tok, (int)$m['id'], (int)$m['cliente_id'])) {
@@ -194,10 +203,12 @@ function h_reenviar(PDO $pdo, array $p): never {
     responder($out);
 }
 
-// #API GET marcacoes?tokens=id:tok,…: só devolve as marcações com token válido (#JWT ou antigo).
+// #API POST marcacoes {tokens: "id:tok,…"}: só devolve as marcações com token válido (#JWT ou antigo).
+// GET marcacoes?tokens=… faz o mesmo, para as apps já instaladas.
 function h_listar_marcacoes(PDO $pdo, array $p): never {
+    $tokens = parametros()['tokens'] ?? '';
     $pares = [];
-    foreach (array_slice(explode(',', (string)($_GET['tokens'] ?? '')), 0, 50) as $par) {
+    foreach (array_slice(explode(',', is_string($tokens) ? $tokens : ''), 0, 50) as $par) {
         if (preg_match('/^(\d{1,10}):([0-9a-f]{64}|[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/', trim($par), $m)) $pares[(int)$m[1]] = $m[2];
     }
     $lista = [];
@@ -265,12 +276,14 @@ $rotas = [
     ['GET', '#^barbearias/([a-z0-9-]+)/equipa$#', 'h_equipa'],
     ['GET', '#^barbearias/([a-z0-9-]+)/reviews$#', 'h_reviews'],
     ['GET', '#^barbearias/([a-z0-9-]+)/disponibilidade$#', 'h_disponibilidade'],
+    ['POST', '#^barbearias/([a-z0-9-]+)/disponibilidade$#', 'h_disponibilidade'],
     ['POST', '#^barbearias/([a-z0-9-]+)/marcacoes$#', 'h_criar_marcacao'],
     ['POST', '#^marcacoes/(\d+)/verificar$#', 'h_verificar'],
     ['POST', '#^marcacoes/(\d+)/reenviar$#', 'h_reenviar'],
     ['POST', '#^marcacoes/(\d+)/cancelar$#', 'h_cancelar'],
     ['POST', '#^marcacoes/(\d+)/remarcar$#', 'h_remarcar'],
     ['GET', '#^marcacoes$#', 'h_listar_marcacoes'],
+    ['POST', '#^marcacoes$#', 'h_listar_marcacoes'],
 ];
 
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';

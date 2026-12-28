@@ -374,6 +374,15 @@ function teste_listar(): void {
     verifica($r['status'] === 200 && $r['json'] === [], 'token de outra marcação → []', $r);
     $r = pedido('GET', 'marcacoes', null, ['tokens' => "$id:$adulterado,$id:$tok,lixo,:,999999:abc"]);
     verifica(count((array)$r['json']) === 1, 'pares inválidos ignorados, válido mantido', $r);
+
+    // Por POST os tokens vão no corpo e não ficam nos registos do servidor; o GET continua para as apps já instaladas
+    $porGet = pedido('GET', 'marcacoes', null, ['tokens' => "$id:$tok"]);
+    $r = pedido('POST', 'marcacoes', ['tokens' => "$id:$tok"]);
+    verifica($r['status'] === 200 && count((array)$r['json']) === 1 && $r['corpo'] === $porGet['corpo'], 'listar por POST devolve o mesmo que por GET', $r);
+    $r = pedido('POST', 'marcacoes', ['tokens' => "$id:$adulterado,$outro:$tok"]);
+    verifica($r['status'] === 200 && $r['json'] === [], 'listar por POST com tokens errados → []', $r);
+    $r = pedido('POST', 'marcacoes', [], ['tokens' => "$id:$tok"]);
+    verifica($r['status'] === 200 && $r['json'] === [], 'no POST, os tokens do URL são ignorados', $r);
     teste_listar_leitura();
 }
 
@@ -502,6 +511,16 @@ function teste_alterar(): void {
     verifica(!in_array($seguinte, (array)($r['json']['slots'] ?? []), true), 'disponibilidade normal: o horário da própria marcação está ocupado', $r);
     $r = pedido('GET', 'barbearias/rlbarber/disponibilidade', null, $q + ['marcacao_id' => $id, 'token' => $tok]);
     verifica(in_array($seguinte, (array)($r['json']['slots'] ?? []), true), 'disponibilidade com marcacao_id e token: a própria marcação não ocupa', $r);
+    foreach ([[$tok, 'token certo'], [$adulterado, 'token adulterado']] as [$tk, $nome]) {
+        $extra = ['marcacao_id' => $id, 'token' => $tk];
+        $porGet  = pedido('GET', 'barbearias/rlbarber/disponibilidade', null, $q + $extra);
+        $porPost = pedido('POST', 'barbearias/rlbarber/disponibilidade', $q + $extra);
+        verifica($porPost['status'] === 200 && $porPost['corpo'] === $porGet['corpo'], "disponibilidade por POST igual a GET ($nome)", $porPost);
+    }
+    foreach ([[], ['servico_id' => ['x']] + $q, ['servico_id' => -1] + $q, ['servico_id' => 1.5] + $q, ['data' => ['x']] + $q] as $mau) {
+        $r = pedido('POST', 'barbearias/rlbarber/disponibilidade', $mau);
+        verifica($r['status'] === 400, 'disponibilidade por POST inválida 400: ' . json_encode($mau), $r);
+    }
     $r = pedido('GET', 'barbearias/rlbarber/disponibilidade', null, $q + ['marcacao_id' => $id, 'token' => $adulterado]);
     verifica($r['status'] === 200 && !in_array($seguinte, (array)($r['json']['slots'] ?? []), true), 'disponibilidade com token errado: ignorado', $r);
 
@@ -556,6 +575,10 @@ function teste_listar_leitura(): void {
     verifica($r['status'] === 200 && $r['json'] === [], 'tokens=lixo → [] 200', $r);
     $r = pedido('GET', 'marcacoes');
     verifica($r['status'] === 200 && $r['json'] === [], 'sem tokens → [] 200', $r);
+    foreach ([[], ['tokens' => ['x']], ['tokens' => 5], ['tokens' => null]] as $corpo) {
+        $r = pedido('POST', 'marcacoes', $corpo);
+        verifica($r['status'] === 200 && $r['json'] === [], 'POST ' . json_encode($corpo) . ' → [] 200', $r);
+    }
 }
 
 /* ===================== Limite de pedidos de código (por email e por IP) ===================== */
