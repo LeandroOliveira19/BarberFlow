@@ -39,6 +39,18 @@ function pedido(string $metodo, string $rota, ?array $corpo = null, array $query
     return ['status' => $status, 'json' => json_decode((string)$resp, true), 'tipo' => $tipo, 'corpo' => (string)$resp];
 }
 
+/** POST com o corpo tal como está (para testar JSON inválido). Devolve [status, corpo]. */
+function pedidoTexto(string $rota, string $corpo): array {
+    global $BASE;
+    $ch = curl_init($BASE . '?' . http_build_query(['r' => $rota]));
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_POSTFIELDS => $corpo]);
+    $resp = (string)curl_exec($ch);
+    $status = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    return [$status, $resp];
+}
+
 function verifica(bool $cond, string $descricao, ?array $resp = null): void {
     global $FALHAS, $TOTAL;
     $TOTAL++;
@@ -274,14 +286,21 @@ function teste_verificar(): void {
 
     // Revisão final #1: sem o token_pendente ninguém pode gastar tentativas nem reenviar
     $r = pedido('POST', $rota, ['codigo' => $errado]);
-    verifica($r['status'] === 403 && ($r['json']['erro']['codigo'] ?? '') === 'token_invalido', 'verificar sem token_pendente 403', $r);
+    // A resposta é igual à de uma marcação que não existe: não se consegue saber que números existem
+    $naoExiste = pedido('POST', 'marcacoes/999999/verificar', ['codigo' => $errado]);
+    verifica($r['status'] === 404 && $r['corpo'] === $naoExiste['corpo'], 'verificar sem token_pendente: igual a marcação inexistente (404)', $r);
     $r = pedido('POST', $rota, ['codigo' => $errado, 'token_pendente' => str_repeat('a', 64)]);
-    verifica($r['status'] === 403, 'verificar com token_pendente errado 403', $r);
+    verifica($r['status'] === 404 && $r['corpo'] === $naoExiste['corpo'], 'verificar com token_pendente errado 404', $r);
     $r = pedido('POST', "marcacoes/{$m['id']}/reenviar", ['token_pendente' => str_repeat('b', 64)]);
-    verifica($r['status'] === 403, 'reenviar com token_pendente errado 403', $r);
+    verifica($r['status'] === 404 && $r['corpo'] === $naoExiste['corpo'], 'reenviar com token_pendente errado 404', $r);
+    foreach (['verificar', 'reenviar'] as $acaoTeste) {
+        $a = pedidoTexto("marcacoes/{$m['id']}/$acaoTeste", '{lixo');
+        $b = pedidoTexto("marcacoes/999999/$acaoTeste", '{lixo');
+        verifica($a === $b && $a[0] === 400, "$acaoTeste com JSON inválido: a mesma resposta exista ou não a marcação");
+    }
     $outro = (int)($GLOBALS['marcacoes_extra'][0] ?? 0);
     $r = pedido('POST', "marcacoes/$outro/verificar", ['codigo' => $errado, 'token_pendente' => $GLOBALS['pend'][$m['id']] ?? '']);
-    verifica($r['status'] === 403, 'token_pendente de outra marcação 403', $r);
+    verifica($r['status'] === 404, 'token_pendente de outra marcação 404', $r);
 
     $r = acao($m['id'], 'verificar', ['codigo' => $errado]);
     verifica($r['status'] === 422 && ($r['json']['erro']['codigo'] ?? '') === 'codigo_errado', 'código errado 422', $r);

@@ -112,7 +112,8 @@ function exigirTokenPendente(array $m, array $corpo): void {
     $tok = $corpo['token_pendente'] ?? '';
     $esperado = tokenPendente((int)$m['id'], (int)$m['cliente_id']);
     if (!is_string($tok) || !hash_equals($esperado, $tok)) {
-        erro(403, 'token_invalido', 'Não foi possível validar este pedido. Faz uma nova marcação.');
+        // A mesma resposta de uma marcação que não existe, para não revelar que existe
+        erro(404, 'marcacao_nao_encontrada', 'Marcação não encontrada.');
     }
 }
 

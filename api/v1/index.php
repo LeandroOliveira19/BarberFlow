@@ -169,8 +169,8 @@ function marcacaoOu404(PDO $pdo, string $id): array {
 
 // #API #CODIGO POST marcacoes/{id}/verificar: confirma com o código e devolve o token (#JWT).
 function h_verificar(PDO $pdo, array $p): never {
+    $corpo = corpoJson(); // antes de procurar a marcação: o erro de JSON não revela se ela existe
     $m = marcacaoOu404($pdo, $p[0]);
-    $corpo = corpoJson();
     exigirTokenPendente($m, $corpo); // também garante que o segredo é válido antes de confirmar
     $codigo = $corpo['codigo'] ?? '';
     $ok = verificarCodigo($pdo, $m, is_scalar($codigo) ? (string)$codigo : '');
@@ -185,8 +185,9 @@ function h_verificar(PDO $pdo, array $p): never {
 
 // #API #CODIGO POST marcacoes/{id}/reenviar: envia um código novo.
 function h_reenviar(PDO $pdo, array $p): never {
+    $corpo = corpoJson();
     $m = marcacaoOu404($pdo, $p[0]);
-    exigirTokenPendente($m, corpoJson());
+    exigirTokenPendente($m, $corpo);
     $res = reenviarCodigo($pdo, $m);
     $out = ['codigo_expira_em' => $res['codigo_expira_em'], 'email_enviado' => $res['email_enviado']];
     if (deveDevolverCodigo(credenciais(), $res['email_enviado'])) $out['codigo_dev'] = $res['codigo'];
