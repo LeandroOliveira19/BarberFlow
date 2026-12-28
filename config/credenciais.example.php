@@ -13,6 +13,9 @@ return [
     'apify_token'    => '',   // reviews do Google Maps no site
     'google_api_key' => '',   // pesquisa de moradas
 
+    // Endereço público do site, usado nos links dos emails. Sem ele, os emails saem sem o botão de cancelar.
+    'url_site' => '',   // ex.: 'https://www.exemplo.pt/projeto'
+
     // Segredo dos tokens da app. Gera com: php -r "echo bin2hex(random_bytes(32));"
     'api_segredo' => 'GERAR_COM_bin2hex(random_bytes(32))',
 

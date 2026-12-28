@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/mailer_contas.php';
 require_once __DIR__ . '/marcacoes.php';
+require_once __DIR__ . '/endereco.php';
 require_once __DIR__ . '/../objects/Configuracao.php';
 
 const LEMBRETE_INTERVALO_S = 600;   // verificar no máximo de 10 em 10 minutos
@@ -24,19 +25,12 @@ function tokenCancelarValido(string $token, int $id, int $clienteId): bool {
     return $certo !== '' && hash_equals($certo, $token);
 }
 
-/** Endereço da raiz do site (funciona a partir do site, da API ou da gestão). */
-function urlRaizSite(): string {
-    $https = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
-    $host  = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
-    $dir   = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/index.php'))), '/');
-    $dir   = (string)preg_replace('#/(api/v1|gestao)$#', '', $dir);
-    return ($https ? 'https' : 'http') . '://' . $host . $dir;
-}
-
-function linkCancelar(string $slug, int $id, int $clienteId): string {
+/** Link de cancelar do email; '' se faltar o segredo ou o 'url_site' (o email sai sem o botão). */
+function linkCancelar(string $slug, int $id, int $clienteId, ?array $cred = null): string {
     $token = tokenCancelar($id, $clienteId);
-    if ($token === '') return '';
-    return urlRaizSite() . '/index.php?slug=' . rawurlencode($slug) . "&m=cancelar&a=formulario&id=$id&t=$token";
+    $site  = enderecoSite($cred);
+    if ($token === '' || $site === '') return '';
+    return $site . '/index.php?slug=' . rawurlencode($slug) . "&m=cancelar&a=formulario&id=$id&t=$token";
 }
 
 /** Dados de uma marcação para o email (null se não existir). */

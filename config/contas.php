@@ -4,6 +4,7 @@ declare(strict_types=1);
 // #LOGIN #SESSAO #CONVITE: contas da gestão (tentativas de login, sessão, códigos de segurança e convites).
 // As funções da palavra-passe estão em senhas.php.
 require_once __DIR__ . '/senhas.php';
+require_once __DIR__ . '/endereco.php';
 
 const LOGIN_MAX_POR_EMAIL = 5;    // falhas por email em LOGIN_JANELA_MIN minutos
 const LOGIN_MAX_POR_IP    = 20;   // falhas por IP na mesma janela
@@ -134,8 +135,10 @@ function utilizadorPorConvite(PDO $pdo, string $token): ?array {
     return $st->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
-/** URL absoluto de gestao/ativar.php (a partir do pedido atual, que corre dentro de gestao/). */
-function linkAtivacao(string $token): string {
+/** URL absoluto de gestao/ativar.php. Sem 'url_site', usa o pedido atual (só um gestor com sessão cria convites). */
+function linkAtivacao(string $token, ?array $cred = null): string {
+    $site = enderecoSite($cred);
+    if ($site !== '') return $site . '/gestao/ativar.php?t=' . $token;
     $https = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
     $host  = (string)($_SERVER['HTTP_HOST'] ?? 'localhost');
     $dir   = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/gestao/index.php'))), '/');

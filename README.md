@@ -101,6 +101,7 @@ Cada ficheiro começa com um comentário curto com palavras-chave. Para ir diret
 | `db_host`, `db_user`, `db_pass` | `127.0.0.1`, `root`, `''` | (não definir) | dados do alojamento |
 | `user`, `pass` | — | utilizador e senha da BD da UA | — |
 | `api_segredo` | `bin2hex(random_bytes(32))` | idem (outro valor) | idem (outro valor) |
+| `url_site` (links dos emails) | `http://127.0.0.1:8080/projeto/projeto` | `https://esan-tesp-ds-paw.web.ua.pt/tesp-ds-g9/projeto` | endereço do site |
 | `brevo_api_key` | opcional | **obrigatória** (emails) | **obrigatória** (emails) |
 | `apify_token`, `google_api_key` | opcional | opcional (reviews do Google) | opcional |
 | `api_dev_devolver_codigo` | `true` (códigos no ecrã) | `false` | `false` |
@@ -114,7 +115,7 @@ Os pedidos HTTPS para fora (Apify e Brevo) usam a lista de certificados do proje
 
 1. **BD (phpMyAdmin da UA):** correr os ficheiros novos de `sql/`.
 2. **Ficheiros:** copiar as pastas do projeto para `projeto/` no servidor, **exceto** `config/db.php`, `config/credenciais.php`, `api/v1/tests/` e `docs/`.
-3. **No servidor:** o `credenciais.php` tem de ter `'api_codigo_se_email_falhar' => true`.
+3. **No servidor:** o `credenciais.php` tem de ter `'api_codigo_se_email_falhar' => true` e o `'url_site'` da tabela acima (sem ele, os emails saem sem o botão de cancelar).
 4. **Brevo (emails):** os IPs de saída da UA (vários, da gama `193.136.80.x`; autorizados de `.10` a `.50`) têm de estar em *Security → Authorised IPs* na conta da Brevo; sem isso a Brevo responde 401 "unrecognised IP address" e o site mostra "Não foi possível enviar o email".
 5. **Reviews do Google:** ficam guardadas 24 h na própria BD (tabela `configuracoes`, chaves `cache_reviews*`), porque o servidor da UA não deixa o PHP escrever ficheiros. Se o Apify falhar, o site mostra as últimas e só volta a tentar 30 min depois.
 

@@ -90,6 +90,29 @@ foreach (['config/reviews.php', 'config/mailer.php', 'config/mailer_codigo.php',
     ok(!preg_match('/CURLOPT_SSL_VERIFY(PEER|HOST)\s*(=>|,)\s*(false|0)/i', $codigo), "$f não desliga a verificação SSL");
 }
 
+// Endereço dos links dos emails: vem do credenciais.php (url_site), nunca do Host do pedido, que se pode falsificar
+if (!is_file("$raiz/config/endereco.php")) {
+    ok(false, 'config/endereco.php existe');
+} else {
+    require_once "$raiz/config/endereco.php";
+    require_once "$raiz/config/emails_marcacao.php";
+    require_once "$raiz/config/contas.php";
+    ok(enderecoSite(['url_site' => 'https://rlbarber.pt/']) === 'https://rlbarber.pt', 'url_site sem a barra final');
+    ok(enderecoSite(['url_site' => ' http://127.0.0.1:8080/projeto/projeto ']) === 'http://127.0.0.1:8080/projeto/projeto', 'url_site com porta e pasta');
+    foreach (['', 'rlbarber.pt', 'javascript:alert(1)', 'https://', 'https://a.pt/"onclick', 'https://a.pt/?x=1', "https://a.pt/\nx", 'https://user:x@a.pt'] as $mau) {
+        ok(enderecoSite(['url_site' => $mau]) === '', 'url_site recusado: ' . json_encode($mau));
+    }
+    ok(enderecoSite([]) === '' && enderecoSite(['url_site' => ['x']]) === '', 'sem url_site (ou com outro tipo) não há endereço');
+
+    $_SERVER['HTTP_HOST'] = 'atacante.example';
+    $_SERVER['SCRIPT_NAME'] = '/projeto/api/v1/index.php';
+    $semSite = linkCancelar('rlbarber', 1, 1, []);
+    $comSite = linkCancelar('rlbarber', 1, 1, ['url_site' => 'https://rlbarber.pt']);
+    ok($semSite === '', 'sem url_site o email sai sem link de cancelar');
+    ok(str_starts_with($comSite, 'https://rlbarber.pt/index.php?slug=rlbarber&m=cancelar'), 'Host falso não muda o link de cancelar');
+    ok(linkAtivacao('abc', ['url_site' => 'https://rlbarber.pt']) === 'https://rlbarber.pt/gestao/ativar.php?t=abc', 'Host falso não muda o link do convite');
+}
+
 // Ícone de cada serviço no site (as mesmas regras da app)
 if (!is_file("$raiz/config/servicos_icones.php")) {
     ok(false, 'config/servicos_icones.php existe');

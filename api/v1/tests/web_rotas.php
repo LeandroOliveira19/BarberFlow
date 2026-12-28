@@ -1173,7 +1173,7 @@ function teste_cancelar_email(): void {
     $pdo->exec("UPDATE marcacoes SET inicio = NOW() + INTERVAL 3 DAY, fim = NOW() + INTERVAL 3 DAY + INTERVAL 30 MINUTE WHERE id = $id");
     $tok = tokenCancelar($id, $cli);
     $url = "index.php?slug=rlbarber&m=cancelar&a=formulario&id=$id&t=$tok";
-    ok($tok !== '' && str_contains(linkCancelar('rlbarber', $id, $cli), "m=cancelar&a=formulario&id=$id&t=$tok"), 'link de cancelar com token');
+    ok($tok !== '' && str_contains(linkCancelar('rlbarber', $id, $cli, ['url_site' => rtrim($BASE, '/')]), "m=cancelar&a=formulario&id=$id&t=$tok"), 'link de cancelar com token');
 
     $s = new Sessao($BASE);
     $r = $s->get("index.php?slug=rlbarber&m=cancelar&a=formulario&id=$id&t=" . str_repeat('0', 64));
